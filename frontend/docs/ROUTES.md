@@ -5,11 +5,12 @@ resolve the same view after the faculty identity has been restored.
 
 | URL                                      | Page                                                           |
 | ---------------------------------------- | -------------------------------------------------------------- |
-| `/faculty`, `/faculty/profile`           | Faculty identity profile                                       |
+| `/faculty`, `/faculty/dashboard`         | Dashboard: classes, notices and, for a Head, waiting requests  |
+| `/faculty/profile`                       | Employee profile with current responsibilities (read-only)     |
 | `/faculty/classes`                       | My Classes: classes taught and sections looked after           |
 | `/faculty/classes/{offering ID}`         | One subject class with its students                            |
 | `/faculty/classes/sections/{section ID}` | One section with its subjects and students (In-Charge and HOD) |
-| `/faculty/notices`                       | Existing notices availability placeholder                      |
+| `/faculty/notices`                       | Published notices of the institution                           |
 | `/faculty/resources`                     | Shared Learning Resources library and submissions              |
 | `/faculty/transfers`                     | Transfer approvals (current Heads of Department)               |
 | `/faculty/transfers/new`                 | Direct transfer (current Heads of Department)                  |
@@ -19,6 +20,9 @@ resolve the same view after the faculty identity has been restored.
 The two class addresses accept only a UUID; anything else is not found. The server
 decides whether the signed-in member may open the class, and answers "not found"
 for a class that is not theirs.
+
+A page the member has no grant for is missing from the menu, and its address opens
+the first page they do have, normally the dashboard.
 
 Removed faculty routes for assignments, rosters, attendance, results, departments
 and subject packages are no longer recognized by the application route parser. They
@@ -35,8 +39,7 @@ Profile, Notices, Learning Resources, Semester Registration, Transfer Requests,
 Notifications and AI Assistant after account approval. Server permissions filter
 navigation, and backend endpoints enforce authorization and tenant isolation.
 Admin, faculty and staff mount the same resource page; exact grants control
-library, own submissions, uploads and admin review. Only Notices remains a faculty
-availability placeholder.
+library, own submissions, uploads and admin review.
 
 Academic Setup opens on an overview for the eleven setup entities and student
 enrollment. Its grouped sidebar exposes Subjects by semester, Version History and

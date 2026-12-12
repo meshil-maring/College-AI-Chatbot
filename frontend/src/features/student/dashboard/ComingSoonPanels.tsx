@@ -6,7 +6,8 @@
 
 import { BarChart3, CalendarDays, Clock } from 'lucide-react'
 import type { StudentSemester } from '../../../types/semesterRegistration.ts'
-import { ComingSoon, ComingSoonBadge, DashboardPanel, ViewAllButton } from './DashboardPanel.tsx'
+import { DashboardPanel, ViewAllButton } from '../../workspace/dashboard/DashboardPanel.tsx'
+import { ComingSoon, ComingSoonBadge } from './DashboardStates.tsx'
 
 export function TodaySchedule() {
   return (

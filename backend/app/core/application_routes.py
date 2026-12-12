@@ -19,6 +19,7 @@ from app.api.platform.organizations import router as organizations_router
 from app.api.platform.institutions import router as institutions_router
 from app.api.auth.users import router as users_router
 from app.api.auth.student_auth import router as student_auth_router
+from app.api.members.members import router as members_router
 from app.api.students.students import router as students_router
 from app.api.students.student_notifications import (
     router as student_notifications_router,
@@ -52,6 +53,7 @@ def register_feature_routes(app: FastAPI) -> None:
     app.include_router(student_transfers_router, prefix="/api/v1")
     app.include_router(teaching_assignments_router, prefix="/api/v1")
     app.include_router(my_classes_router, prefix="/api/v1")
+    app.include_router(members_router, prefix="/api/v1")
     app.include_router(students_router, prefix="/api/v1")
     app.include_router(student_notifications_router, prefix="/api/v1")
     app.include_router(dev_auth_router, prefix="/api/v1")  # DEVELOPMENT / TESTING ONLY

@@ -12,6 +12,7 @@ mocks together when moving code.
 | `chat/`         | Authenticated conversations and public institution chat                                  |
 | `invitations/`  | Administrator and staff/faculty account invitations                                      |
 | `knowledge/`    | Shared learning resource library, drafts, staged file uploads, indexing retry and review |
+| `members/`      | The signed-in Faculty member's own profile and the institution's notices                 |
 | `platform/`     | Institutions, administrator lifecycle and audit                                          |
 | `registration/` | Institution lookup, account registration and onboarding                                  |
 | `shared/`       | Session-expiry events                                                                    |
@@ -41,6 +42,10 @@ from the server rather than student write bodies.
 `academics/myClassesApi.ts` reads the signed-in Faculty member's classes, one class
 and one section. It is read-only, sends only record IDs and keeps its contracts in
 `types/faculty/myClasses.ts`; the server decides what the member may open.
+
+`members/memberApi.ts` reads the signed-in Faculty member's own employee profile
+(`types/faculty/ownProfile.ts`) and published notices. Both are read-only and name
+no member or institution; the server takes them from the session.
 
 Keep each folder within 15 direct maintained files and each source/test file
 within 250 physical lines. `npm run check:structure` checks both service limits.

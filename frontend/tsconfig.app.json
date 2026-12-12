@@ -40,7 +40,6 @@
     "src/features/admin/students/studentImport.ts",
     "src/features/admin/students/studentSections.ts",
     "src/features/admin/shared/adminAcademicQueries.ts",
-    "src/features/faculty/dashboard/FacultyDashboard.tsx",
     "src/features/students/StudentRegistrationInvitations.tsx",
     "src/features/students/StudentRosterFilters.tsx",
     "src/features/students/StudentWorkspaceContext.tsx",

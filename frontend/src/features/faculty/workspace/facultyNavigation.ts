@@ -2,12 +2,21 @@ import { hasPermission } from '../../auth/access/permissions.ts'
 import { hasResourceNavigation } from '../../learning-resources/data/resourceIdentity.ts'
 
 export type FacultyView =
-  'profile' | 'classes' | 'notices' | 'resources' | 'transfers' | 'transfer-new' | 'teaching' | 'assistant'
+  | 'dashboard'
+  | 'profile'
+  | 'classes'
+  | 'notices'
+  | 'resources'
+  | 'transfers'
+  | 'transfer-new'
+  | 'teaching'
+  | 'assistant'
 export interface FacultyNavItem {
   readonly key: FacultyView
   readonly label: string
 }
 export const FACULTY_NAV_ITEMS: readonly FacultyNavItem[] = [
+  { key: 'dashboard', label: 'Dashboard' },
   { key: 'profile', label: 'Profile' },
   { key: 'classes', label: 'My Classes' },
   { key: 'notices', label: 'Notices' },
@@ -17,9 +26,12 @@ export const FACULTY_NAV_ITEMS: readonly FacultyNavItem[] = [
   { key: 'teaching', label: 'Teaching' },
   { key: 'assistant', label: 'AI Assistant' },
 ]
-export const FACULTY_COMING_SOON_VIEWS: readonly FacultyView[] = ['notices']
 /** The grant each remaining view needs; resources and Head of Department views have their own rules. */
-const VIEW_PERMISSION: Partial<Record<FacultyView, string>> = { classes: 'students.read', assistant: 'ai.chat' }
+const VIEW_PERMISSION: Partial<Record<FacultyView, string>> = {
+  classes: 'students.read',
+  notices: 'notices.read',
+  assistant: 'ai.chat',
+}
 /**
  * HOD is an appointment, not a permission grant, so transfer approvals and
  * teaching assignments appear only when the server reports that this faculty
@@ -36,7 +48,6 @@ export function buildFacultyNavigation(
   if (permissions === undefined) return items
   return items.filter(
     (item) =>
-      FACULTY_COMING_SOON_VIEWS.includes(item.key) ||
       hodOnly(item.key) ||
       (item.key === 'resources'
         ? hasResourceNavigation(role, permissions)
@@ -44,6 +55,7 @@ export function buildFacultyNavigation(
   )
 }
 export const FACULTY_VIEW_HEADINGS: Record<FacultyView, string> = {
+  dashboard: 'Dashboard',
   profile: 'Profile',
   classes: 'My Classes',
   notices: 'Notices',
@@ -53,24 +65,3 @@ export const FACULTY_VIEW_HEADINGS: Record<FacultyView, string> = {
   teaching: 'Teaching',
   assistant: 'AI Assistant',
 }
-export type WorkspaceSurfaceStatus = 'available' | 'not-available'
-export interface FacultyWorkspaceSurface {
-  readonly key: string
-  readonly title: string
-  readonly status: WorkspaceSurfaceStatus
-  readonly description: string
-}
-export const FACULTY_WORKSPACE_SURFACES: readonly FacultyWorkspaceSurface[] = [
-  {
-    key: 'notices',
-    title: 'Notices',
-    status: 'not-available',
-    description: 'Institution notices are not available for faculty accounts yet.',
-  },
-  {
-    key: 'resources',
-    title: 'Learning Resources',
-    status: 'available',
-    description: 'Browse institution resources and submit your drafts for admin review.',
-  },
-]

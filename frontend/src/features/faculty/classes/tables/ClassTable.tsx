@@ -8,7 +8,7 @@ import { subjectClassPath } from '../classRoutes.ts'
 import RecordTable, { CELL_CLASS, ONE_LINE_CELL_CLASS } from './RecordTable.tsx'
 
 /** Why a class the member is assigned to does not open yet, or until when they teach it. */
-function TeachingState({ item }: { item: TaughtClass }) {
+export function TeachingState({ item }: { item: TaughtClass }) {
   if (item.status === 'pending') return <Badge tone="warning">Waiting for approval</Badge>
   if (item.status === 'upcoming') return <Badge tone="info">You start {formatDay(item.starts_on)}</Badge>
   return item.planned_end_on ? <Badge tone="neutral">Until {formatDay(item.planned_end_on)}</Badge> : null

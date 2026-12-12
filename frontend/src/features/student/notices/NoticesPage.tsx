@@ -1,7 +1,7 @@
 import { getMyNotices } from '../../../services/students/studentApi.ts'
 import { useStudentResource } from '../shared/useStudentResource.ts'
 import { SectionCard } from '../shared/SectionState.tsx'
-import NoticesPanel from './NoticesPanel.tsx'
+import NoticesPanel from '../../notices/NoticesPanel.tsx'
 
 /**
  * Phase 6.16.3 — Notices page. Requests the backend's maximum notice page

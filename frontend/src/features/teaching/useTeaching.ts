@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { NAVIGATION_QUERY_POLICY, queryClient } from '../../lib/queryClient.ts'
 import {
   decideTeachingAssignment,
@@ -19,6 +19,14 @@ export const teachingKeys = {
   options: (token: string) => ['teaching', token, 'options'] as const,
 }
 
+export function teachingListOptions(accessToken: string) {
+  return queryOptions({
+    ...NAVIGATION_QUERY_POLICY,
+    queryKey: teachingKeys.list(accessToken),
+    queryFn: ({ signal }) => getTeachingAssignments(accessToken, signal),
+  })
+}
+
 function message(cause: unknown, fallback: string) {
   return cause instanceof Error ? cause.message : fallback
 }
@@ -29,14 +37,7 @@ function message(cause: unknown, fallback: string) {
  * session are ignored.
  */
 export function useTeaching(accessToken: string) {
-  const list = useQuery(
-    {
-      queryKey: teachingKeys.list(accessToken),
-      queryFn: ({ signal }) => getTeachingAssignments(accessToken, signal),
-      ...NAVIGATION_QUERY_POLICY,
-    },
-    queryClient,
-  )
+  const list = useQuery(teachingListOptions(accessToken), queryClient)
   const options = useQuery(
     {
       queryKey: teachingKeys.options(accessToken),

@@ -4,8 +4,8 @@
  * deadlines) are labelled "Coming soon" rather than showing invented data.
  */
 
+import DashboardHeader from '../../workspace/dashboard/DashboardHeader.tsx'
 import type { StudentNavItem, StudentView } from '../workspace/studentNavigation.ts'
-import DashboardHeader from './DashboardHeader.tsx'
 import DashboardStats from './DashboardStats.tsx'
 import { SubjectAttendance, TodaySchedule, UpcomingDeadlines } from './ComingSoonPanels.tsx'
 import OngoingRequests from './OngoingRequests.tsx'
@@ -21,9 +21,13 @@ export default function StudentDashboard({
 }) {
   const can = (view: StudentView) => navigation.some((item) => item.key === view)
   const { semester, openTransfers } = useDashboardData(can('registration'), can('transfer-requests'))
+  const term = semester.data
   return (
     <div className="space-y-5">
-      <DashboardHeader semester={semester} />
+      <DashboardHeader
+        description="Your academic hub for learning, updates and college services."
+        term={term ? `${term.program_semester_name} · ${term.term_name}` : null}
+      />
       <DashboardStats semester={semester} />
       <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
         <TodaySchedule />

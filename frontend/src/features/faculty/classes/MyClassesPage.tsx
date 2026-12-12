@@ -6,14 +6,15 @@ import type { MyClasses } from '../../../types/faculty/myClasses.ts'
 import { BUTTON_CLASS } from '../../admin/staff-faculty/StaffFacultyUI.tsx'
 import { SectionCard } from '../../student/shared/SectionState.tsx'
 import WorkspacePageHeader from '../../workspace/WorkspacePageHeader.tsx'
+import type { FacultySource } from '../shared/facultySource.ts'
 import { visibleRows } from './classLabels.ts'
-import { myClassesOptions, type ClassSource } from './classQueries.ts'
+import { myClassesOptions } from './classQueries.ts'
 import ClassReadState from './ClassReadState.tsx'
 import ClassTable from './tables/ClassTable.tsx'
 import SectionTable from './tables/SectionTable.tsx'
 
 /** The classes a Faculty member teaches and the sections they look after. */
-export default function MyClassesPage({ source }: { source: ClassSource }) {
+export default function MyClassesPage({ source }: { source: FacultySource }) {
   const query = useQuery(myClassesOptions(source), queryClient)
   return (
     <>

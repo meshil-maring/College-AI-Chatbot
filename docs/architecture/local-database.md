@@ -45,8 +45,8 @@ supabase test db --local
 `academic_setup_rules.test.sql` covers the Academic Setup rules: decimal credit
 snapshots, publishing, batch years, section terms, capacities and tenant
 isolation. `my_classes.test.sql` covers who may open a class or section in My Classes,
-who is listed in it and how students are counted. Add a test whenever a trigger,
-constraint or access rule changes.
+who is listed in it, how students are counted, and that a member reads only their own
+current responsibilities. Add a test whenever a trigger, constraint or access rule changes.
 
 ## Rehearsing a migration before live
 

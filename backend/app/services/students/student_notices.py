@@ -23,8 +23,11 @@ dict only. There is NO ``student_id`` / ``user_id`` / ``institution_id``
 parameter, so a client-supplied value can never widen the institution scope and
 another institution's notices are structurally unreachable.
 
-Read-only by construction: this module exposes a single list function. There is
-no create/update/delete/publish path for students anywhere in the codebase.
+Read-only by construction: this module only lists. There is no
+create/update/delete/publish path for students anywhere in the codebase.
+
+Faculty read the same published notices through ``get_member_notices``, whose
+route guard pins the institution of an active Faculty grant.
 """
 
 from __future__ import annotations
@@ -87,9 +90,33 @@ def get_own_notices(
             code="TENANT_MISMATCH",
         )
 
-    rows = dashboard_repo.list_published_notices(
-        db, institution_id, limit=bounded_limit
-    )
+    return _published(db, institution_id, bounded_limit)
+
+
+def get_member_notices(
+    member: dict[str, Any],
+    limit: int = DEFAULT_NOTICE_LIMIT,
+    client: Any | None = None,
+) -> StudentNoticeList:
+    """The same published notices for a Faculty member.
+
+    ``member`` comes from ``require_institution_permission``, which has already
+    checked the grant and pinned ``institution_id``; there is no student record
+    to check.
+    """
+    bounded_limit = _validate_limit(limit)
+    institution_id = member.get("institution_id")
+    if not institution_id:
+        raise AppError(
+            "No institution is linked to this account",
+            status_code=403,
+            code="TENANT_MISMATCH",
+        )
+    return _published(client or get_admin_client(), institution_id, bounded_limit)
+
+
+def _published(db: Any, institution_id: Any, limit: int) -> StudentNoticeList:
+    rows = dashboard_repo.list_published_notices(db, institution_id, limit=limit)
     items = [_to_notice(row) for row in (rows or [])]
     return StudentNoticeList(items=items, total=len(items))
 

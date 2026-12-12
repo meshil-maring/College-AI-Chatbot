@@ -98,10 +98,7 @@ def get_profile(institution_id: UUID, user_id: UUID) -> MemberProfileView:
     rows = (repo.list_faculty if role == "faculty" else repo.list_staff)(client, institution_id, user_id)
     model = FacultyProfile if role == "faculty" else StaffProfile
     detail = model.model_validate({k: v for k, v in rows[0].items() if k != "user_id"}) if rows else None
-    primary = [
-        row for row in department_repo.list_assignments(client, institution_id)
-        if str(row.get("user_id")) == str(user_id)
-    ]
+    primary = department_repo.list_assignments(client, institution_id, user_id)
     return MemberProfileView(
         user_id=user_id,
         role=role,

@@ -3,8 +3,9 @@
 import { ArrowLeftRight } from 'lucide-react'
 import type { TransferRequest } from '../../../types/transfer.ts'
 import { TRANSFER_STATUS_LABEL, TRANSFER_STATUS_TONE, TRANSFER_TYPE_LABEL } from '../../transfers/transferLabels.ts'
+import { DashboardPanel, ViewAllButton } from '../../workspace/dashboard/DashboardPanel.tsx'
 import { EmptyBlock } from '../shared/SectionState.tsx'
-import { DashboardPanel, ReadState, ViewAllButton } from './DashboardPanel.tsx'
+import { ReadState } from './DashboardStates.tsx'
 import type { DashboardRead } from './useDashboardData.ts'
 
 function RequestRow({ request }: { request: TransferRequest }) {

@@ -31,14 +31,18 @@ def get_department(
     return rows[0] if rows else None
 
 
-def list_assignments(client: Client, institution_id: UUID | str) -> list[dict[str, Any]]:
-    """Every member department in the institution, with the department label."""
-    return _rows(
+def list_assignments(
+    client: Client, institution_id: UUID | str, user_id: UUID | str | None = None
+) -> list[dict[str, Any]]:
+    """Member departments with their labels, for one member or the institution."""
+    query = (
         client.table(TABLE)
         .select("user_id, department_id, departments!inner(code, name)")
         .eq("institution_id", str(institution_id))
-        .execute()
     )
+    if user_id is not None:
+        query = query.eq("user_id", str(user_id))
+    return _rows(query.execute())
 
 
 def upsert_assignment(

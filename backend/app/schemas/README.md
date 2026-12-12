@@ -18,6 +18,7 @@ and serialization rules stay in their existing modules.
 | `auth/` | `auth.py`, `student_auth.py`, `users.py`, `phase81.py` (scoped permission requests) |
 | `invitations/` | `admin_invitations.py`, `student_onboarding.py`, `student_onboarding_management.py`, `super_admin_registration.py` |
 | `knowledge/` | `ingestion.py`, `retrieval.py`; `resources.py` defines strict audience/draft/review inputs and safe resource/revision/file projections |
+| `members/` | `own_profile.py` (a member's own employee profile, name, email and current responsibilities) |
 | `platform/` | `platform.py`, `tenancy.py` |
 | `students/` | `student_directory.py`, `student_notices.py`, `student_notifications.py`, `student_profile.py`, `student_resources.py` |
 

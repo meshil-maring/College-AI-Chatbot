@@ -36,8 +36,13 @@ continue to own database access and schemas continue to own request/response typ
 | `email/` | SMTP/Mailgun delivery, templates, encrypted outbox, worker and Mailgun webhooks |
 | `invitations/` | Platform/admin invitations, student onboarding links, invitation abuse controls and account acceptance/recovery |
 | `knowledge/` | Document pipeline and audience-aware retrieval; `resources/` owns drafts, review, staged uploads, legacy adapters and answer/history policy |
+| `members/` | A Faculty member's own profile (`own_profile.py`): the administrator's profile read for the signed-in member, plus their name, email and current responsibilities |
 | `platform/` | Institutions, organizations, tenancy and staff/faculty onboarding |
 | `students/` | Account identity profiles and permission-checked directory mutations, notices, notifications and resources |
+
+`students/student_notices.py` lists published notices for students, after checking
+their student record, and for Faculty through `get_member_notices`, whose route
+guard pins the institution. Both see the same notices.
 
 `students/student_directory.py` reads the institution-admin directory with
 server-validated `students.read` permission and tenant-scoped academic placement.

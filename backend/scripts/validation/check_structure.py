@@ -16,6 +16,7 @@ FEATURES = frozenset(
         "email",
         "invitations",
         "knowledge",
+        "members",
         "platform",
         "students",
     }

@@ -1,4 +1,4 @@
-import type { ClassSectionLabel, ClassStudent } from '../../../types/faculty/myClasses.ts'
+import type { ClassCounts, ClassSectionLabel, ClassStudent } from '../../../types/faculty/myClasses.ts'
 
 export const sectionTitle = (item: ClassSectionLabel) => `${item.batch_name} · ${item.section_name}`
 
@@ -7,6 +7,12 @@ export const termTitle = (item: ClassSectionLabel) => `${item.term_name} ${item.
 /** Where the class sits: batch and section, program semester and dated term. */
 export function classPlacement(item: ClassSectionLabel) {
   return `${sectionTitle(item)} · ${item.semester_name} · ${termTitle(item)}`
+}
+
+/** "38 registered · 2 not registered yet" */
+export function studentCounts(item: ClassCounts) {
+  const waiting = item.not_registered_count ? ` · ${item.not_registered_count} not registered yet` : ''
+  return `${item.registered_count} registered${waiting}`
 }
 
 export const peopleList = (names: readonly string[]) => names.join(', ')

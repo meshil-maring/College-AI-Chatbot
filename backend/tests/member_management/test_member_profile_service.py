@@ -88,9 +88,10 @@ def test_profile_view_derives_employment_status_and_departments(db) -> None:
         patch.object(service.repo, "list_faculty", return_value=[faculty_row]),
         patch.object(service.repo, "list_additional", return_value=[label]),
         patch.object(service.department_repo, "list_assignments",
-                     return_value=[{"user_id": str(USER), **label}, {"user_id": "other", **label}]),
+                     return_value=[{"user_id": str(USER), **label}]) as departments,
     ):
         view = service.get_profile(INST_A, USER)
+    assert departments.call_args.args[1:] == (INST_A, USER)
     assert view.employment_status == "contract_ended" and view.staff is None
     assert view.common.employee_id == "EMP-1" and view.faculty.employment_type == "contractual"
     assert view.primary_department.code == "CSE" and len(view.additional_departments) == 1

@@ -18,6 +18,14 @@ def list_responsibilities(client: Client, *, actor_id: UUID | str, institution_i
     return [row for row in data if isinstance(row, dict)] if isinstance(data, list) else []
 
 
+def list_own(client: Client, *, actor_id: UUID | str, institution_id: UUID | str) -> list[dict]:
+    """The actor's own current appointments, including Head of Department."""
+    data = client.rpc("read_my_responsibilities", {
+        "p_actor": str(actor_id), "p_tenant": str(institution_id),
+    }).execute().data
+    return [row for row in data if isinstance(row, dict)] if isinstance(data, list) else []
+
+
 def assign(
     client: Client, *, actor_id: UUID | str, institution_id: UUID | str, faculty_user_id: UUID,
     responsibility: str, target_id: UUID, starts_on: date | None, planned_end_on: date | None,

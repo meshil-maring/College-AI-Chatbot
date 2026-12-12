@@ -1,9 +1,8 @@
 """Class In-Charge and Subject Coordinator appointments (User Management U6, U7).
 
 Head of Department appointments stay with the transfer workflow that uses them
-(``academics.student_transfers``). These two responsibilities are recorded and
-shown now; the attendance and examination modules that would use them were
-removed on 2026-10-23, so they grant no additional access yet.
+(``academics.student_transfers``). A Class In-Charge opens their section in My
+Classes; Subject Coordinator is recorded and shown, and grants no access yet.
 """
 
 from typing import Any

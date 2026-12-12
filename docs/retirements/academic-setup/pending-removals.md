@@ -22,12 +22,12 @@ remains active where required.
 - `frontend/src/features/admin/shared/adminAcademicQueries.ts`.
 - `frontend/src/features/admin/dashboard/`: `AdminDashboard.tsx`,
   `AdminDashboard.test.tsx`, `DashboardCards.tsx`.
-- `frontend/src/features/faculty/dashboard/`: `FacultyDashboard.tsx`,
-  `FacultyDashboard.test.tsx`.
 - `frontend/src/types/admin/dashboard.ts`.
 
 These files must remain until the owner requests their removal. The legacy
 student dashboard and `AcademicContextCard.tsx` were removed at the owner's
-request on 2026-11-22 and replaced by the active student dashboard. Inactive legacy
+request on 2026-11-22 and replaced by the active student dashboard. The legacy
+faculty dashboard and its test were removed at the owner's request on 2026-12-12; the
+active faculty dashboard now uses that path. Inactive legacy
 code may still describe retired API contracts; it must not re-enable academic
 endpoints or require recreating the removed database tables.

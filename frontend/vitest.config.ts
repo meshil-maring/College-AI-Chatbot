@@ -17,7 +17,6 @@ export default defineConfig({
       'src/features/admin/students/StudentImport.test.tsx',
       'src/features/admin/students/studentImport.test.ts',
       'src/features/admin/students/StudentManager.test.tsx',
-      'src/features/faculty/dashboard/FacultyDashboard.test.tsx',
       'src/features/students/StudentRegistrationInvitations.test.tsx',
       'src/features/students/StudentRegistrationWorkflow.test.tsx',
       'src/features/students/studentsNavigation.test.ts',

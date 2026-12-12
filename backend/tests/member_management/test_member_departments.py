@@ -168,6 +168,20 @@ def test_roster_shows_each_member_department() -> None:
     assert result.members[1].department_id is None
 
 
+@pytest.mark.parametrize(("member", "filters"), [
+    (None, {"institution_id": str(INST_A)}),
+    (USER_A, {"institution_id": str(INST_A), "user_id": str(USER_A)}),
+])
+def test_departments_are_read_for_the_institution_or_one_member(member, filters) -> None:
+    query = MagicMock()
+    query.eq.return_value = query
+    query.execute.return_value.data = [{"user_id": str(USER_A)}]
+    database = MagicMock()
+    database.table.return_value.select.return_value = query
+    assert service.repo.list_assignments(database, INST_A, member) == [{"user_id": str(USER_A)}]
+    assert dict(call.args for call in query.eq.call_args_list) == filters
+
+
 @pytest.mark.parametrize("role", ["staff", "faculty", "student"])
 def test_non_admins_cannot_change_a_member_department(role: str) -> None:
     app.dependency_overrides[get_current_user] = lambda: {

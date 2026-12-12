@@ -7,7 +7,7 @@
 | `profile/`                   | Read-only identity profile using `GET /students/me/profile`              |
 | `registration/`              | Assigned semesters, complete subject options and atomic course registration |
 | `transfer/`                  | Current placement, section/program transfer requests, cancellation and history |
-| `notices/`, `resources/`     | Published institution information                                        |
+| `notices/`, `resources/`     | Published institution information; the notice lists live in `features/notices/` |
 | `shared/`                    | Resource loading, access-denial context, section UI and formatting       |
 | `integration/`, `__tests__/` | Information journeys, navigation and fixture support                     |
 
@@ -26,7 +26,8 @@ semester registrations (program, batch, section, term and progress), notices
 (three newest), and own transfer requests (open ones). Each read runs only with
 its grant and shares the query cache of the full page it links to. Attendance,
 CGPA, timetable and deadlines have no student API yet, so they show "Coming
-soon" instead of numbers. Staff and faculty do not get the dashboard.
+soon" instead of numbers. Faculty have their own dashboard, built from the same
+header, cards and panels in `features/workspace/dashboard/`; staff have none.
 
 The replacement Semester Registration page uses the additive academic workspace
 and its own API, never retired package endpoints. Its query factories include the

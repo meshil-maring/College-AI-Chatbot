@@ -11,6 +11,8 @@ RPCs with only the actor and tenant; the database derives student and scope.
 same way; the database derives the receiving department and the actor's authority.
 `academics/my_classes.py` calls the read-only My Classes RPCs the same way. The
 teaching and responsibility tables stay closed even to the service role.
+`admin/member_responsibilities.py` also reads a member's own current appointments
+for their profile through `read_my_responsibilities`.
 
 Database access modules are grouped by feature, following the API, service and
 schema layout. Existing queries, tenant filters, RPC calls and return values

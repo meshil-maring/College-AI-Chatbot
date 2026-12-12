@@ -4,16 +4,17 @@ import type { SubjectClassDetails } from '../../../types/faculty/myClasses.ts'
 import { BUTTON_CLASS } from '../../admin/staff-faculty/StaffFacultyUI.tsx'
 import { SectionCard } from '../../student/shared/SectionState.tsx'
 import WorkspaceLink from '../../workspace/WorkspaceLink.tsx'
+import type { FacultySource } from '../shared/facultySource.ts'
 import ClassFacts from './ClassFacts.tsx'
 import { classPlacement, peopleList, sectionTitle } from './classLabels.ts'
 import ClassPageHeader from './ClassPageHeader.tsx'
-import { subjectClassOptions, type ClassSource } from './classQueries.ts'
+import { subjectClassOptions } from './classQueries.ts'
 import ClassReadState from './ClassReadState.tsx'
 import { classSectionPath } from './classRoutes.ts'
 import StudentTable from './tables/StudentTable.tsx'
 
 /** One subject taught to one section, with the students in it. */
-export default function ClassPage({ source, offeringId }: { source: ClassSource; offeringId: string }) {
+export default function ClassPage({ source, offeringId }: { source: FacultySource; offeringId: string }) {
   const query = useQuery(subjectClassOptions(source, offeringId), queryClient)
   const data = query.isError ? undefined : query.data
   return (

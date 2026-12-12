@@ -68,6 +68,7 @@ all four layers identical.
 | `email` | Delivery, outbox and delivery webhooks |
 | `invitations` | Invitations, acceptance and invitation recovery |
 | `knowledge` | Documents, ingestion, embeddings, retrieval and storage |
+| `members` | A Faculty member's own reads: employee profile, current responsibilities and the institution's notices |
 | `platform` | Institutions, organizations, tenancy and platform operations |
 | `students` | Account identity profiles, notices, resources and notifications |
 | `shared` | Reusable repository paging helpers; currently only in `repositories` |

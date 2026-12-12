@@ -1,97 +1,87 @@
 /**
- * Phase 6.17 — Faculty dashboard.
- *
- * The dashboard renders ONLY information backed by an existing contract:
- *
- *   - Identity comes from the server-authoritative /auth/me response held in
- *     AuthProvider state (never re-derived client-side).
- *   - The workspace overview is the verified faculty capability map from
- *     `facultyNavigation.ts` (a UI mirror of the server authorization
- *     matrix) — no counts, statistics or percentages are invented.
- *   - The AI Assistant entry point opens the existing ChatShell, which is
- *     authorized for faculty by the existing backend chat contracts.
- *
- * State discipline: the shell only renders for an authenticated session whose
- * /auth/me identity has loaded, so no section can render a fabricated
- * "loading"/"0" state while a request is in flight; if the identity is
- * somehow missing a controlled neutral state is shown instead of partial
- * data. There are intentionally NO async data sections yet: no faculty
- * backend data contract exists to load (see the Phase 6.17 documentation).
+ * Faculty home: a read-only overview built from the same cached reads as the
+ * pages it links to. Every number comes from the server. A part the member may
+ * not read is left out, and one failing read never hides the others.
  */
 
-import type { CurrentUser } from '../../../types/auth.ts'
-import {
-  FACULTY_WORKSPACE_SURFACES,
-  type FacultyView,
-} from '../workspace/facultyNavigation.ts'
-import FacultyIdentityCard from '../profile/FacultyIdentityCard.tsx'
+import { useQuery } from '@tanstack/react-query'
+import { Megaphone } from 'lucide-react'
+import { queryClient } from '../../../lib/queryClient.ts'
+import type { MyClasses } from '../../../types/faculty/myClasses.ts'
+import { noticesRead } from '../../notices/noticesRead.ts'
+import NoticeSummary from '../../notices/NoticeSummary.tsx'
+import DashboardHeader from '../../workspace/dashboard/DashboardHeader.tsx'
+import { DashboardPanel, ViewAllButton } from '../../workspace/dashboard/DashboardPanel.tsx'
+import { termTitle } from '../classes/classLabels.ts'
+import { myClassesOptions } from '../classes/classQueries.ts'
+import { useFacultySource, type FacultySource } from '../shared/facultySource.ts'
+import { memberNoticesOptions, ownProfileOptions } from '../shared/memberQueries.ts'
+import type { FacultyNavItem, FacultyView } from '../workspace/facultyNavigation.ts'
+import ClassesPanel from './ClassesPanel.tsx'
+import DecisionsPanel from './DecisionsPanel.tsx'
+import FacultyStats from './FacultyStats.tsx'
+import { useWaitingDecisions } from './useWaitingDecisions.ts'
 
-export default function FacultyDashboard({
-  user,
-  onNavigate,
-}: {
-  user: CurrentUser
+interface Props {
+  /** The views this member may open; the dashboard shows only their content. */
+  navigation: readonly FacultyNavItem[]
   onNavigate: (view: FacultyView) => void
-}) {
+}
+
+export default function FacultyDashboard(props: Props) {
+  const source = useFacultySource()
+  if (!source) return <p role="status">Your dashboard is unavailable for this account.</p>
+  return <Dashboard source={source} {...props} />
+}
+
+/** The running term, when every current class belongs to the same one. */
+function currentTerm(data: MyClasses | undefined) {
+  const rows = data ? [...data.teaching, ...data.sections, ...data.department_classes] : []
+  const terms = new Set(rows.filter((row) => row.period === 'current').map(termTitle))
+  return terms.size === 1 ? [...terms][0] : null
+}
+
+function Dashboard({ source, navigation, onNavigate }: Props & { source: FacultySource }) {
+  const can = (view: FacultyView) => navigation.some((item) => item.key === view)
+  const isHead = can('teaching')
+  const profile = useQuery(ownProfileOptions(source), queryClient)
+  const classes = useQuery({ ...myClassesOptions(source), enabled: can('classes') }, queryClient)
+  const decisions = useWaitingDecisions(source, isHead)
   return (
-    <div className="flex flex-col gap-6">
-      <FacultyIdentityCard user={user} />
-
-      <section
-        aria-labelledby="faculty-workspace-heading"
-        className="rounded-2xl border border-slate-700 bg-slate-800 p-6 shadow-lg"
-      >
-        <h2 id="faculty-workspace-heading" className="text-lg font-semibold text-white">
-          Academic workspace
-        </h2>
-        <p className="mt-2 text-sm text-slate-400">
-          Surfaces available to your faculty account. Access to additional
-          academic areas is granted by your institution through the backend.
-        </p>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {FACULTY_WORKSPACE_SURFACES.map((surface) => (
-            <li
-              key={surface.key}
-              className={`rounded-xl border p-4 ${
-                surface.status === 'available'
-                  ? 'border-emerald-700/60 bg-emerald-900/20'
-                  : 'border-slate-700 bg-slate-800/60'
-              }`}
-            >
-              <p className="text-sm font-semibold text-white">{surface.title}</p>
-              <p className="mt-1 text-xs text-slate-300">{surface.description}</p>
-              <p className="mt-2 text-xs font-medium">
-                {surface.status === 'available' ? (
-                  <span className="text-emerald-300">Available</span>
-                ) : (
-                  <span className="rounded-full bg-slate-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                    Coming Soon
-                  </span>
-                )}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section
-        aria-labelledby="faculty-assistant-heading"
-        className="rounded-2xl border border-slate-700 bg-slate-800 p-6 shadow-lg"
-      >
-        <h2 id="faculty-assistant-heading" className="text-lg font-semibold text-white">
-          Ask the AI Assistant
-        </h2>
-        <p className="mt-2 text-sm text-slate-400">
-          Get answers about your institution using the existing chatbot.
-        </p>
-        <button
-          type="button"
-          onClick={() => onNavigate('assistant')}
-          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-400"
-        >
-          Open AI Assistant
-        </button>
-      </section>
+    <div className="space-y-5">
+      <DashboardHeader
+        name={profile.data?.name}
+        description="Your classes, notices and requests in one place."
+        term={currentTerm(classes.data)}
+      />
+      <FacultyStats profile={profile} classes={can('classes') ? classes : null} decisions={isHead ? decisions : null} />
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        {can('classes') ? <ClassesPanel query={classes} onViewAll={() => onNavigate('classes')} /> : null}
+        <div className="min-w-0 space-y-5">
+          {isHead ? (
+            <DecisionsPanel
+              decisions={decisions}
+              onOpenTransfers={() => onNavigate('transfers')}
+              onOpenTeaching={() => onNavigate('teaching')}
+            />
+          ) : null}
+          {can('notices') ? <RecentNotices source={source} onViewAll={() => onNavigate('notices')} /> : null}
+        </div>
+      </div>
     </div>
+  )
+}
+
+function RecentNotices({ source, onViewAll }: { source: FacultySource; onViewAll: () => void }) {
+  const query = useQuery(memberNoticesOptions(source), queryClient)
+  return (
+    <DashboardPanel
+      icon={Megaphone}
+      title="Recent notices"
+      headingId="dashboard-notices"
+      action={<ViewAllButton onClick={onViewAll} />}
+    >
+      <NoticeSummary notices={noticesRead(query)} />
+    </DashboardPanel>
   )
 }

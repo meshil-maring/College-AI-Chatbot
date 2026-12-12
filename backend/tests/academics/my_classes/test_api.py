@@ -1,47 +1,24 @@
 """My Classes routes, through the real institution role and permission guard."""
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 from uuid import uuid4
 
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
 import pytest
 
 from app.api.academics.my_classes import router
 from app.core.application_routes import register_feature_routes
-from app.core.errors import AppError, app_error_handler
-from app.core.security import get_current_user
 from app.services.academics import my_classes as service
-from app.services.auth import authorization
-from ..support import ORGANIZATION, TENANT
+from ...auth_fixtures.institution_client import TENANT, institution_clients, member as institution_member
 
 
 def member(role="faculty", permissions=("students.read",)):
-    return {
-        "user_id": str(uuid4()), "status": "active", "roles": [role],
-        "permissions_resolved": True, "scoped_permissions_resolved": True,
-        "effective_permissions": list(permissions),
-        "role_assignments": [{
-            "role": role, "scope_type": "institution", "scope_id": TENANT,
-            "scope_organization_id": ORGANIZATION, "is_active": True, "permissions": list(permissions),
-        }],
-    }
+    return institution_member(role, permissions)
 
 
 @pytest.fixture
 def client_for():
-    """Sign in as a given member of one active institution."""
-    institution = {"institution_id": TENANT, "status": "active", "is_active": True}
-    with (
-        patch.object(authorization, "get_admin_client", return_value=MagicMock()),
-        patch.object(authorization.tenancy_repo, "get_institution_by_id", return_value=institution),
-    ):
-        def sign_in(user):
-            app = FastAPI()
-            app.add_exception_handler(AppError, app_error_handler)
-            app.include_router(router, prefix="/api/v1")
-            app.dependency_overrides[get_current_user] = lambda: user
-            return TestClient(app)
+    with institution_clients(router) as sign_in:
         yield sign_in
 
 

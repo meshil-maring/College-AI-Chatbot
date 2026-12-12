@@ -1,24 +1,10 @@
 /** Top row of summary cards: program, semester, attendance and CGPA. */
 
-import type { ReactNode } from 'react'
 import { FileText, GraduationCap, Layers, Percent, type LucideIcon } from 'lucide-react'
 import type { StudentSemester } from '../../../types/semesterRegistration.ts'
-import { ComingSoonBadge } from './DashboardPanel.tsx'
+import StatCard from '../../workspace/dashboard/StatCard.tsx'
+import { ComingSoonBadge } from './DashboardStates.tsx'
 import { termProgress, type DashboardRead } from './useDashboardData.ts'
-
-function StatCard({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
-  return (
-    <section
-      aria-label={label}
-      className="flex min-w-0 items-center gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5"
-    >
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-warning-bg text-accent">
-        <Icon aria-hidden="true" className="h-6 w-6" />
-      </span>
-      <div className="min-w-0 flex-1">{children}</div>
-    </section>
-  )
-}
 
 function Placeholder({ read, unavailable }: { read: DashboardRead<unknown>; unavailable: string }) {
   const text = read.status === 'loading' ? 'Loading…' : read.status === 'error' ? 'Unable to load' : unavailable
@@ -29,7 +15,6 @@ function ProgramCard({ semester }: { semester: DashboardRead<StudentSemester | n
   const term = semester.data
   return (
     <StatCard icon={GraduationCap} label="Program">
-      <p className="text-xs text-muted">Program</p>
       {term ? (
         <>
           <p className="truncate text-card font-bold text-content" title={term.program_name}>
@@ -51,7 +36,6 @@ function SemesterCard({ semester }: { semester: DashboardRead<StudentSemester | 
   const progress = term ? termProgress(term) : null
   return (
     <StatCard icon={Layers} label="Semester">
-      <p className="text-xs text-muted">Semester</p>
       {term ? (
         <>
           <p className="truncate text-card font-bold text-content">{term.program_semester_name}</p>
@@ -81,7 +65,6 @@ function SemesterCard({ semester }: { semester: DashboardRead<StudentSemester | 
 function ComingSoonCard({ icon, label }: { icon: LucideIcon; label: string }) {
   return (
     <StatCard icon={icon} label={label}>
-      <p className="text-xs text-muted">{label}</p>
       <p className="text-card font-bold text-muted" aria-hidden="true">
         —
       </p>

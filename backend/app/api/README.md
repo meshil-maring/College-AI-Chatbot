@@ -15,6 +15,7 @@ URL prefix, permissions or request/response models.
 | `email/` | `mailgun_webhooks.py` |
 | `invitations/` | `admin_invitations.py`, `student_onboarding.py`, `super_admin_registration.py` |
 | `knowledge/` | `ingestion.py`; `resources.py` shared library/draft/review; `resource_uploads.py` staged uploads and indexing retries |
+| `members/` | `members.py`: `/members/me` reads for Faculty: their own profile and the institution's notices |
 | `platform/` | `institutions.py`, `organizations.py`; `platform.py` assembles institution, invitation and audit routes with shared `dependencies.py` |
 | `students/` | `students.py`, `student_notifications.py` |
 
@@ -62,6 +63,13 @@ student registration grants and never restores retired package routes.
 section (`/my-classes/sections/{section_id}`) with their student lists. The database
 opens a class for its teacher, the section's Class In-Charge and the department's
 Head; every other class returns `404 CLASS_NOT_FOUND`.
+
+`members/members.py` gives Faculty their own employee profile with current
+responsibilities (`GET /members/me/profile`, needs `profile.own.read`) and the
+institution's published notices (`GET /members/me/notices?limit=`, needs
+`notices.read`, at most 20). The guards pin the member and institution, so no
+request names either. `responsibilities` is `null` until the database update
+`20261212020000` is applied; the rest of the profile works without it.
 
 Platform leaf routers carry `/platform` on their own route templates, just as
 admin leaves carry `/admin`. The central permission dependencies inspect these

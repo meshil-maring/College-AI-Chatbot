@@ -1,20 +1,17 @@
-/** Phase 6.16 — Recent notices (read-only, tenant-scoped server-side). */
+/**
+ * Every published notice a role's own read returned (read-only, scoped to the
+ * institution server-side). The server sets the limit and the order, pinned
+ * first and then newest, so the list never sorts or hides a row.
+ */
 
-import type { StudentNoticeList } from '../../../types/student.ts'
-import type { StudentResourceState } from '../shared/useStudentResource.ts'
-import { EmptyBlock, ErrorBlock, LoadingBlock } from '../shared/SectionState.tsx'
-import { formatDate, formatLabel, formatText } from '../shared/studentFormat.ts'
+import { EmptyBlock, ErrorBlock, LoadingBlock } from '../student/shared/SectionState.tsx'
+import { formatDate, formatLabel, formatText } from '../student/shared/studentFormat.ts'
+import type { NoticesRead } from './noticesRead.ts'
 
 const EMPTY_MESSAGE = 'No recent notices.'
 const ERROR_MESSAGE = 'Unable to load notices.'
 
-export default function NoticesPanel({
-  notices,
-  compact = false,
-}: {
-  notices: StudentResourceState<StudentNoticeList>
-  compact?: boolean
-}) {
+export default function NoticesPanel({ notices }: { notices: NoticesRead }) {
   if (notices.status === 'loading' || notices.status === 'idle') {
     return <LoadingBlock label="Loading notices…" />
   }
@@ -23,15 +20,10 @@ export default function NoticesPanel({
   }
   const rawItems = notices.data?.items
   const items = Array.isArray(rawItems) ? rawItems : []
-  // Phase 6.16.1: the server is authoritative for dashboard limits (limit=5)
-  // and ordering (pinned first, then newest). The dashboard renders every
-  // row the backend returned — no client-side slicing that could hide rows
-  // or change server-defined semantics.
-  const visible = compact ? items : items
-  if (visible.length === 0) return <EmptyBlock message={EMPTY_MESSAGE} />
+  if (items.length === 0) return <EmptyBlock message={EMPTY_MESSAGE} />
   return (
     <ul className="space-y-3">
-      {visible.map((notice, index) => (
+      {items.map((notice, index) => (
         <li
           key={`${typeof notice?.notice_id === 'string' ? notice.notice_id : 'notice'}-${index}`}
           className="min-w-0 rounded-lg border border-line bg-surface px-3 py-2"
