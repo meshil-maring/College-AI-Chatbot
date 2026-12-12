@@ -6,10 +6,11 @@ import {
   buildFacultyNavigation,
 } from './facultyNavigation.ts'
 
-describe('faculty navigation after academic retirement', () => {
-  it('keeps profile, chat and existing information placeholders', () => {
+describe('faculty navigation', () => {
+  it('lists every view in menu order, each with a heading', () => {
     expect(FACULTY_NAV_ITEMS.map((item) => item.key)).toEqual([
       'profile',
+      'classes',
       'notices',
       'resources',
       'transfers',
@@ -28,6 +29,11 @@ describe('faculty navigation after academic retirement', () => {
       buildFacultyNavigation('faculty', ['attendance.read', 'faculty.assignments.manage']).map((item) => item.key),
     ).toEqual(['notices'])
     expect(buildFacultyNavigation('faculty', ['ai.chat']).map((item) => item.key)).toEqual(['notices', 'assistant'])
+  })
+  it('shows My Classes to faculty who may read students', () => {
+    const keys = buildFacultyNavigation('faculty', ['students.read']).map((item) => item.key)
+    expect(keys).toEqual(['classes', 'notices'])
+    expect(buildFacultyNavigation('faculty', ['profile.own.read']).map((item) => item.key)).not.toContain('classes')
   })
   it('shows transfer approvals and teaching only when the server confirms a current HOD appointment', () => {
     const plain = buildFacultyNavigation('faculty', ['ai.chat']).map((item) => item.key)

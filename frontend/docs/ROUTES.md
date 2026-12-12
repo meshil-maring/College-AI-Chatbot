@@ -3,19 +3,27 @@
 Faculty uses the browser History API. Direct links, refresh and Back/Forward
 resolve the same view after the faculty identity has been restored.
 
-| URL                            | Page                                              |
-| ------------------------------ | ------------------------------------------------- |
-| `/faculty`, `/faculty/profile` | Faculty identity profile                          |
-| `/faculty/notices`             | Existing notices availability placeholder         |
-| `/faculty/resources`           | Shared Learning Resources library and submissions |
-| `/faculty/transfers`           | Transfer approvals (current Heads of Department)  |
-| `/faculty/transfers/new`       | Direct transfer (current Heads of Department)     |
-| `/faculty/teaching`            | Teaching assignments (current Heads of Department) |
-| `/faculty/assistant`           | AI Assistant                                      |
+| URL                                      | Page                                                           |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| `/faculty`, `/faculty/profile`           | Faculty identity profile                                       |
+| `/faculty/classes`                       | My Classes: classes taught and sections looked after           |
+| `/faculty/classes/{offering ID}`         | One subject class with its students                            |
+| `/faculty/classes/sections/{section ID}` | One section with its subjects and students (In-Charge and HOD) |
+| `/faculty/notices`                       | Existing notices availability placeholder                      |
+| `/faculty/resources`                     | Shared Learning Resources library and submissions              |
+| `/faculty/transfers`                     | Transfer approvals (current Heads of Department)               |
+| `/faculty/transfers/new`                 | Direct transfer (current Heads of Department)                  |
+| `/faculty/teaching`                      | Teaching assignments (current Heads of Department)             |
+| `/faculty/assistant`                     | AI Assistant                                                   |
 
-Removed faculty routes for assignments, rosters, attendance, results, departments,
-classes and subject packages are no longer recognized by the application route
-parser. They do not mount an academic screen or call its former endpoints.
+The two class addresses accept only a UUID; anything else is not found. The server
+decides whether the signed-in member may open the class, and answers "not found"
+for a class that is not theirs.
+
+Removed faculty routes for assignments, rosters, attendance, results, departments
+and subject packages are no longer recognized by the application route parser. They
+do not mount an academic screen or call its former endpoints. My Classes is a new
+page over the academic structure, not the retired classes screen.
 
 Administrator navigation uses validated URL query parameters and starts on Profile
 when no destination is supplied. Browser Back/Forward and refresh retain the
@@ -52,11 +60,11 @@ such as `/super-admin` and `/faculty/*` show the same sign-in form in place.
 
 Each self-registering account type has its own public signup page:
 
-| URL               | Page                                                  |
-| ----------------- | ----------------------------------------------------- |
-| `/signup/student` | Student registration (register or roll number)        |
-| `/signup/faculty` | Faculty registration (designation and department)     |
-| `/signup/staff`   | Staff registration (designation and department)       |
+| URL               | Page                                              |
+| ----------------- | ------------------------------------------------- |
+| `/signup/student` | Student registration (register or roll number)    |
+| `/signup/faculty` | Faculty registration (designation and department) |
+| `/signup/staff`   | Staff registration (designation and department)   |
 
 Each page accepts an optional `?institution=<CODE>` to pre-fill the institution.
 The path only selects the form. The server decides the role and creates a

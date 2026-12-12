@@ -5,6 +5,7 @@ import { decideTransfer, getTransferReviews } from '../../../services/students/t
 import { AdminApiError } from '../../../services/admin/http.ts'
 import type { TransferDecisionAction } from '../../../types/transfer.ts'
 import { invalidateStudentDirectory } from '../../admin/students/directory/studentDirectoryQueries.ts'
+import { invalidateMyClasses } from '../../faculty/classes/classQueries.ts'
 
 export type ReviewFilter = 'open' | 'all'
 
@@ -54,8 +55,9 @@ export function useTransferReviews(identity: string, institutionId: string, toke
   const refresh = async () => {
     if (!alive.current) return
     await queryClient.invalidateQueries({ queryKey: transferReviewsKey(identity) })
-    // An approved transfer changes the student's placement shown in All Students.
+    // An approved transfer changes the student's placement shown in All Students and My Classes.
     await invalidateStudentDirectory()
+    await invalidateMyClasses()
   }
   const decide = useMutation(
     {

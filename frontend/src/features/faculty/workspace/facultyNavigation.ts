@@ -1,13 +1,15 @@
 import { hasPermission } from '../../auth/access/permissions.ts'
 import { hasResourceNavigation } from '../../learning-resources/data/resourceIdentity.ts'
 
-export type FacultyView = 'profile' | 'notices' | 'resources' | 'transfers' | 'transfer-new' | 'teaching' | 'assistant'
+export type FacultyView =
+  'profile' | 'classes' | 'notices' | 'resources' | 'transfers' | 'transfer-new' | 'teaching' | 'assistant'
 export interface FacultyNavItem {
   readonly key: FacultyView
   readonly label: string
 }
 export const FACULTY_NAV_ITEMS: readonly FacultyNavItem[] = [
   { key: 'profile', label: 'Profile' },
+  { key: 'classes', label: 'My Classes' },
   { key: 'notices', label: 'Notices' },
   { key: 'resources', label: 'Learning Resources' },
   { key: 'transfers', label: 'Transfer Approvals' },
@@ -16,6 +18,8 @@ export const FACULTY_NAV_ITEMS: readonly FacultyNavItem[] = [
   { key: 'assistant', label: 'AI Assistant' },
 ]
 export const FACULTY_COMING_SOON_VIEWS: readonly FacultyView[] = ['notices']
+/** The grant each remaining view needs; resources and Head of Department views have their own rules. */
+const VIEW_PERMISSION: Partial<Record<FacultyView, string>> = { classes: 'students.read', assistant: 'ai.chat' }
 /**
  * HOD is an appointment, not a permission grant, so transfer approvals and
  * teaching assignments appear only when the server reports that this faculty
@@ -36,11 +40,12 @@ export function buildFacultyNavigation(
       hodOnly(item.key) ||
       (item.key === 'resources'
         ? hasResourceNavigation(role, permissions)
-        : hasPermission(permissions, item.key === 'assistant' ? 'ai.chat' : 'profile.own.read')),
+        : hasPermission(permissions, VIEW_PERMISSION[item.key] ?? 'profile.own.read')),
   )
 }
 export const FACULTY_VIEW_HEADINGS: Record<FacultyView, string> = {
   profile: 'Profile',
+  classes: 'My Classes',
   notices: 'Notices',
   resources: 'Learning Resources',
   transfers: 'Transfer Approvals',

@@ -30,8 +30,15 @@ describe('Faculty URL routes', () => {
     expect(resolveAppRoute(`${path}/`)).toEqual({ kind: 'faculty' })
   })
 
+  it('recognizes links to one class and one section', () => {
+    const id = '40000000-0000-4000-8000-00000000000a'
+    expect(resolveAppRoute(`/faculty/classes/${id}`)).toEqual({ kind: 'faculty' })
+    expect(resolveAppRoute(`/faculty/classes/sections/${id}/`)).toEqual({ kind: 'faculty' })
+  })
+
   it('rejects unknown faculty paths', () => {
     expect(resolveAppRoute('/faculty/unknown')).toEqual({ kind: 'not-found' })
+    expect(resolveAppRoute('/faculty/classes/unknown')).toEqual({ kind: 'not-found' })
     expect(resolveAppRoute('/faculty/students/register/extra')).toEqual({ kind: 'not-found' })
   })
 

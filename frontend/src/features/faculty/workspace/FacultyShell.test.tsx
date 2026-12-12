@@ -35,6 +35,7 @@ vi.mock('../../chat/ChatShell.tsx', () => ({
     return <div>ChatShellMock</div>
   },
 }))
+vi.mock('../classes/FacultyClasses.tsx', () => ({ default: () => <h1>My Classes</h1> }))
 const FACULTY_USER: CurrentUser = {
   authenticated: true,
   user_id: '11111111-1111-1111-1111-111111111111',
@@ -61,7 +62,7 @@ afterEach(() => {
 })
 
 describe('faculty identity workspace', () => {
-  it('starts on profile without academic navigation or data calls', () => {
+  it('starts on profile without reading class data', () => {
     // A pending HOD check keeps Transfer Approvals hidden until the server confirms it.
     const fetch = vi.fn(() => new Promise<Response>(() => {}))
     vi.stubGlobal('fetch', fetch)
@@ -72,8 +73,8 @@ describe('faculty identity workspace', () => {
       within(nav)
         .getAllByRole('button')
         .map((item) => item.textContent),
-    ).toEqual(['Profile', 'Notices', 'Learning Resources', 'AI Assistant'])
-    // The only request is the transfer-review access check; no academic data is read.
+    ).toEqual(['Profile', 'My Classes', 'Notices', 'Learning Resources', 'AI Assistant'])
+    // The only request is the transfer-review access check; no class or student data is read.
     for (const [url] of fetch.mock.calls as unknown as [string][]) {
       expect(String(url)).toMatch(/\/v1\/transfer-reviews\?status=open$/)
     }
@@ -85,6 +86,24 @@ describe('faculty identity workspace', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Profile', exact: true }))
     expect(window.location.pathname).toBe('/faculty/profile')
     expect(screen.getByRole('heading', { name: 'Profile', level: 1 })).toBeInTheDocument()
+  })
+  it('opens My Classes from the menu and from a link to one class', async () => {
+    const { unmount } = render(<FacultyShell />)
+    await userEvent.click(screen.getByRole('button', { name: 'My Classes', exact: true }))
+    expect(window.location.pathname).toBe('/faculty/classes')
+    expect(screen.getAllByRole('heading', { level: 1 }).map((item) => item.textContent)).toEqual(['My Classes'])
+    unmount()
+    window.history.replaceState({}, '', '/faculty/classes/40000000-0000-4000-8000-00000000000a')
+    render(<FacultyShell />)
+    expect(screen.getByRole('heading', { name: 'My Classes', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'My Classes' })).toHaveAttribute('aria-current', 'page')
+  })
+  it('keeps a class link closed to faculty who may not read students', () => {
+    authState.user = { ...FACULTY_USER, effective_permissions: ['profile.own.read'] }
+    window.history.replaceState({}, '', '/faculty/classes')
+    render(<FacultyShell />)
+    expect(screen.getByRole('heading', { name: 'Profile', level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'My Classes' })).not.toBeInTheDocument()
   })
   it('does not restore a removed academic route', () => {
     window.history.replaceState({}, '', '/faculty/attendance')

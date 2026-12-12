@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { queryClient } from '../../../lib/queryClient.ts'
 import * as api from '../../../services/students/transferApi.ts'
+import { invalidateMyClasses } from '../../faculty/classes/classQueries.ts'
 import TransferReviewPage from './TransferReviewPage.tsx'
 import { requestFixture, reviewsFixture, sectionFixture } from '../__tests__/transferFixture.ts'
 
@@ -13,6 +14,7 @@ const auth = vi.hoisted(() => ({
 }))
 vi.mock('../../auth/session/AuthProvider.tsx', () => ({ useAuth: () => auth }))
 vi.mock('../../../services/students/transferApi.ts')
+vi.mock('../../faculty/classes/classQueries.ts')
 
 const decided = (status: 'approved' | 'rejected' | 'under_review') => ({
   transfer_request_id: 'request-1',
@@ -46,6 +48,7 @@ it('lets an HOD approve with an optional note after confirmation', async () => {
     expect(api.decideTransfer).toHaveBeenCalledExactlyOnceWith('token-1', 'request-1', 'approve', null),
   )
   expect(await screen.findByText(/Asha Rao was moved to the new section/)).toBeInTheDocument()
+  await waitFor(() => expect(invalidateMyClasses).toHaveBeenCalledOnce())
 })
 
 it('requires a reason before rejecting', async () => {

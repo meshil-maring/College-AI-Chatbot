@@ -9,6 +9,7 @@ import {
 import type { DirectTransferBody } from '../../../types/transfer.ts'
 import { transferReviewsKey } from '../review/useTransferReviews.ts'
 import { invalidateStudentDirectory } from '../../admin/students/directory/studentDirectoryQueries.ts'
+import { invalidateMyClasses } from '../../faculty/classes/classQueries.ts'
 
 export const directTransferKey = (identity: string) => ['academics', identity, 'direct-transfer'] as const
 
@@ -67,8 +68,9 @@ export function useDirectTransfer(identity: string, institutionId: string, token
         if (!alive.current) return
         await queryClient.invalidateQueries({ queryKey: directTransferKey(identity) })
         await queryClient.invalidateQueries({ queryKey: transferReviewsKey(identity) })
-        // A transfer changes the student's placement shown in All Students.
+        // A transfer changes the student's placement shown in All Students and My Classes.
         await invalidateStudentDirectory()
+        await invalidateMyClasses()
       },
     },
     queryClient,

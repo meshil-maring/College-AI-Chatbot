@@ -89,6 +89,8 @@ Heads of Department in the faculty workspace. A teacher is assigned to a subject
 (one subject for one class section); teaching outside the teacher's primary and additional
 departments waits for the Head of the subject's department, and an administrator approves
 only when that department has no other head (`20261201000000`/`20261201010000` migrations).
+Teaching assignments and the Class In-Charge and HOD appointments above decide which
+student lists a Faculty member can open in [My Classes](../faculty/README.md#my-classes).
 The embedded permission list (`permissions/StaffPermissionList.tsx`) shows role grants
 read-only beside delegable permissions with readable labels.
 

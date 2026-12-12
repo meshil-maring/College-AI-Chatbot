@@ -19,6 +19,11 @@ manage all teaching, a current HOD assigns within the departments they head, and
 teaching outside a teacher's departments waits for the subject department's Head
 (or an administrator when that department has no other head).
 
+`academics/my_classes.py` reads the classes and student lists a Faculty member may
+open: those they teach now, their section as Class In-Charge, and those of a
+department they currently head. SQL re-derives that access on every read and
+reports anything else as not found.
+
 Services are grouped by feature. API routers call these modules; repositories
 continue to own database access and schemas continue to own request/response types.
 

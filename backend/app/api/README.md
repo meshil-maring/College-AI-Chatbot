@@ -8,7 +8,7 @@ URL prefix, permissions or request/response models.
 
 | Package | Router modules |
 | --- | --- |
-| `academics/` | `academic_setup.py`: five-entity API (departments, programs, academic years, semesters, courses); `academic_structure.py`: versioned curricula, program semesters, cohorts, class sections and offerings; `teaching_assignments.py`: `/teaching-assignments` for administrators and Heads of Department |
+| `academics/` | `academic_setup.py`: five-entity API (departments, programs, academic years, semesters, courses); `academic_structure.py`: versioned curricula, program semesters, cohorts, class sections and offerings; `teaching_assignments.py`: `/teaching-assignments` for administrators and Heads of Department; `my_classes.py`: `/my-classes` reads for Faculty |
 | `admin/` | `admin.py` assembles feature routers; see the [Admin API guide](admin/README.md). `student_onboarding.py` provisions students, sends setup links, exposes the directory, and routes permission-checked profile management |
 | `ai/` | `conversations.py`, `chat_turns.py` (authenticated read-only recovery status) |
 | `auth/` | Core auth feature routers, student login, registration and development tools; see the [Auth API guide](auth/README.md) |
@@ -56,6 +56,12 @@ conflicts.
 section assignment under `/admin/academic-registration`, plus owner-scoped reads
 and completion under `/students/me/semester-registrations`. It uses independent
 student registration grants and never restores retired package routes.
+
+`academics/my_classes.py` gives Faculty with `students.read` their own classes
+(`GET /my-classes`), one subject class (`/my-classes/{offering_id}`) and one whole
+section (`/my-classes/sections/{section_id}`) with their student lists. The database
+opens a class for its teacher, the section's Class In-Charge and the department's
+Head; every other class returns `404 CLASS_NOT_FOUND`.
 
 Platform leaf routers carry `/platform` on their own route templates, just as
 admin leaves carry `/admin`. The central permission dependencies inspect these

@@ -63,7 +63,8 @@ export default function ResponsibilitiesPage({ accessToken, members, headCount, 
       <AssignResponsibilityForm model={model} faculty={faculty} />
       <ResponsibilityList model={model} />
       <p className="text-xs text-muted">
-        Class In-Charge and Subject Coordinator are recorded for planning; they do not unlock extra screens yet.
+        A Class In-Charge sees their section and its students in My Classes. Subject Coordinator is recorded for
+        planning; it does not unlock extra screens yet.
       </p>
     </div>
   )

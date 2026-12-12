@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient } from '../../lib/queryClient.ts'
 import * as api from '../../services/academics/teachingApi.ts'
 import type { TeachingAssignment, TeachingAssignments, TeachingOptions } from '../../types/teaching.ts'
+import { invalidateMyClasses } from '../faculty/classes/classQueries.ts'
 import TeachingAssignmentsPage from './TeachingAssignmentsPage.tsx'
 
 vi.mock('../../services/academics/teachingApi.ts')
+vi.mock('../faculty/classes/classQueries.ts')
 
 const CSE = 'd-cse'
 const MECH = 'd-mech'
@@ -145,6 +147,7 @@ describe('Teaching assignments', () => {
     expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('The record is kept.'))
     await waitFor(() => expect(api.endTeachingAssignment).toHaveBeenCalledWith('jwt', 'a-1'))
     expect(await screen.findByText('Teaching ended.')).toBeInTheDocument()
+    await waitFor(() => expect(invalidateMyClasses).toHaveBeenCalledOnce())
   })
 
   it('shows the server refusal when the viewer is not an administrator or HOD', async () => {

@@ -11,6 +11,7 @@ import {
 import type { TeachingAssignment, TeachingAssignmentCreate } from '../../types/teaching.ts'
 import { assignmentLabel } from './teachingLabels.ts'
 import { notification } from '../../lib/notifications/notification.ts'
+import { invalidateMyClasses } from '../faculty/classes/classQueries.ts'
 
 export const teachingKeys = {
   all: (token: string) => ['teaching', token] as const,
@@ -70,6 +71,8 @@ export function useTeaching(accessToken: string) {
     } finally {
       if (identity.current === accessToken) {
         await queryClient.invalidateQueries({ queryKey: teachingKeys.list(accessToken) })
+        // A Head of Department's own My Classes shows who teaches each subject.
+        await invalidateMyClasses()
         setActionKey(null)
       }
     }

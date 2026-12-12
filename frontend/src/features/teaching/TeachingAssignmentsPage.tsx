@@ -23,8 +23,8 @@ export default function TeachingAssignmentsPage({ accessToken }: { accessToken: 
       <AssignTeachingForm model={model} />
       <TeachingAssignmentList model={model} />
       <p className="text-xs text-muted">
-        Department membership does not give teaching access by itself. Teaching assignments are recorded for planning;
-        they do not unlock attendance or marks yet.
+        Department membership does not give teaching access by itself. While a teaching assignment is active, the
+        teacher sees that class and its students in My Classes. Attendance and marks are not available yet.
       </p>
     </section>
   )

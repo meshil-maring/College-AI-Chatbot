@@ -1,4 +1,14 @@
-import { ArrowLeftRight, Bell, BookOpen, BookOpenCheck, Bot, Shuffle, UserCircle, type LucideIcon } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  Bell,
+  BookOpen,
+  BookOpenCheck,
+  Bot,
+  Presentation,
+  Shuffle,
+  UserCircle,
+  type LucideIcon,
+} from 'lucide-react'
 import { useAuth } from '../../auth/session/AuthProvider.tsx'
 import ChatShell from '../../chat/ChatShell.tsx'
 import LearningResourcesPage from '../../learning-resources/LearningResourcesPage.tsx'
@@ -8,6 +18,7 @@ import DirectTransferPage from '../../transfers/direct/DirectTransferPage.tsx'
 import TeachingAssignmentsPage from '../../teaching/TeachingAssignmentsPage.tsx'
 import WorkspaceFrame from '../../workspace/WorkspaceFrame.tsx'
 import WorkspacePageHeader from '../../workspace/WorkspacePageHeader.tsx'
+import FacultyClasses from '../classes/FacultyClasses.tsx'
 import FacultyProfile from '../profile/FacultyProfile.tsx'
 import FacultyComingSoon from './FacultyComingSoon.tsx'
 import {
@@ -21,6 +32,7 @@ import { navigateTo, useBrowserLocation } from '../../../lib/navigation.ts'
 
 const icons: Record<FacultyView, LucideIcon> = {
   profile: UserCircle,
+  classes: Presentation,
   notices: Bell,
   resources: BookOpen,
   transfers: ArrowLeftRight,
@@ -28,6 +40,9 @@ const icons: Record<FacultyView, LucideIcon> = {
   teaching: BookOpenCheck,
   assistant: Bot,
 }
+/** Views that render their own page heading. */
+const OWN_HEADING: readonly FacultyView[] = ['assistant', 'resources', 'classes']
+
 export default function FacultyShell() {
   const { user, role, logout, accessToken, sessionGeneration } = useAuth()
   const { pathname } = useBrowserLocation()
@@ -56,13 +71,14 @@ export default function FacultyShell() {
     >
       {view ? (
         <>
-          {view !== 'assistant' && view !== 'resources' && (
+          {!OWN_HEADING.includes(view) && (
             <WorkspacePageHeader
               title={FACULTY_VIEW_HEADINGS[view]}
               description="Your faculty workspace and institution information."
             />
           )}
           {view === 'profile' && <FacultyProfile user={user} />}
+          {view === 'classes' && <FacultyClasses />}
           {view === 'resources' && <LearningResourcesPage />}
           {view === 'transfers' && <TransferReviewPage />}
           {view === 'transfer-new' && <DirectTransferPage />}

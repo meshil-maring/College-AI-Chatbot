@@ -9,6 +9,8 @@ Student identity is always resolved from the authenticated actor by the database
 RPCs with only the actor and tenant; the database derives student and scope.
 `academics/teaching_assignments.py` calls the audited teaching assignment RPCs the
 same way; the database derives the receiving department and the actor's authority.
+`academics/my_classes.py` calls the read-only My Classes RPCs the same way. The
+teaching and responsibility tables stay closed even to the service role.
 
 Database access modules are grouped by feature, following the API, service and
 schema layout. Existing queries, tenant filters, RPC calls and return values

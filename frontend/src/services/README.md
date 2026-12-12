@@ -7,7 +7,7 @@ mocks together when moving code.
 | Folder          | Responsibility                                                                           |
 | --------------- | ---------------------------------------------------------------------------------------- |
 | `admin/`        | Account approvals, institution identity, knowledge, communication and permissions        |
-| `academics/`    | Curriculum choices, semester assignment and student course registration                  |
+| `academics/`    | Curriculum choices, semester assignment, registration, teaching and My Classes           |
 | `auth/`         | Authentication, session operations and development authentication status                 |
 | `chat/`         | Authenticated conversations and public institution chat                                  |
 | `invitations/`  | Administrator and staff/faculty account invitations                                      |
@@ -21,8 +21,8 @@ mocks together when moving code.
 course, program-course, offering and section reads/writes. Department/program
 and calendar DELETE transport also lives here; their RPCs reject active and
 inactive dependencies before removing an unused record. Descendant
-`institution_id` values are server-derived API context. Faculty teaching,
-attendance, results and retired academic packages remain removed. Do not reconnect retained legacy
+`institution_id` values are server-derived API context. The former faculty assignment,
+attendance, results and academic package clients remain removed. Do not reconnect retained legacy
 screens to retired endpoints; see the [removal record](../../../docs/retirements/academic-setup/README.md).
 
 `admin/academicStructure.ts` owns the additive program-semester, curriculum-version,
@@ -37,6 +37,10 @@ and assignment endpoints and student own-semester reads/completion. It reuses th
 authenticated transport with cancellation and token-scoped expiry. Its contracts
 live in `types/semesterRegistration.ts`; all tenant and ownership context comes
 from the server rather than student write bodies.
+
+`academics/myClassesApi.ts` reads the signed-in Faculty member's classes, one class
+and one section. It is read-only, sends only record IDs and keeps its contracts in
+`types/faculty/myClasses.ts`; the server decides what the member may open.
 
 Keep each folder within 15 direct maintained files and each source/test file
 within 250 physical lines. `npm run check:structure` checks both service limits.

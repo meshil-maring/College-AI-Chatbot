@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { queryClient } from '../../../lib/queryClient.ts'
 import * as api from '../../../services/students/transferApi.ts'
 import type { DirectTransferOptions, DirectTransferStudents } from '../../../types/transfer.ts'
+import { invalidateMyClasses } from '../../faculty/classes/classQueries.ts'
 import DirectTransferPage from './DirectTransferPage.tsx'
 import { currentFixture, optionFixture, sectionFixture } from '../__tests__/transferFixture.ts'
 
@@ -14,6 +15,7 @@ const auth = vi.hoisted(() => ({
 }))
 vi.mock('../../auth/session/AuthProvider.tsx', () => ({ useAuth: () => auth }))
 vi.mock('../../../services/students/transferApi.ts')
+vi.mock('../../faculty/classes/classQueries.ts')
 
 function studentsFixture(overrides: Partial<DirectTransferStudents> = {}): DirectTransferStudents {
   return {
@@ -99,6 +101,7 @@ it('transfers the chosen student immediately with a reason', async () => {
     }),
   )
   expect(await screen.findByText(/Asha Rao was moved to/)).toBeInTheDocument()
+  await waitFor(() => expect(invalidateMyClasses).toHaveBeenCalledOnce())
 })
 
 it('sends a student with an open request back to Transfer Requests', async () => {
