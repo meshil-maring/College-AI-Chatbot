@@ -3,8 +3,9 @@ import {
   academicCalls,
   expectNoStudentViews,
   failure,
-  setAttendanceReply,
+  findDashboard,
   setMeReply,
+  setNoticesReply,
   setProfileReply,
 } from './__tests__/StudentAccessState.support.tsx'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
@@ -21,7 +22,7 @@ describe('student account access through the real auth and API boundaries with o
     'explains %s when validating a session from another tab and hides views while checking',
     async (code, status, message) => {
       render(<App />)
-      await screen.findByText('Welcome, REG-100')
+      await findDashboard()
       let resolveMe!: (response: Response) => void
       setMeReply(
         () =>
@@ -61,9 +62,10 @@ describe('student account access through the real auth and API boundaries with o
     ['STUDENT_INACTIVE', /account is inactive/],
     ['STUDENT_NOT_APPROVED', /not approved for student access/],
   ])('explains an existing %s data denial without guessing a pending or rejected status', async (code, message) => {
-    setAttendanceReply(() => failure(code))
     render(<App />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Notices', exact: true }))
+    await findDashboard()
+    setNoticesReply(() => failure(code))
+    await userEvent.click(screen.getByRole('button', { name: 'Notices', exact: true }))
     await screen.findByRole('heading', {
       name: code === 'STUDENT_INACTIVE' ? 'Account inactive' : 'Student access unavailable',
     })
@@ -76,25 +78,28 @@ describe('student account access through the real auth and API boundaries with o
     expect(within(state).getByRole('button', { name: 'Sign out', exact: true })).toBeInTheDocument()
   })
 
-  it.each(['identity', 'profile', 'attendance'])(
+  it.each(['identity', 'profile', 'notices'])(
     'uses the existing login flow when the %s request reports expiry',
     async (endpoint) => {
       if (endpoint === 'identity') setMeReply(() => failure('TOKEN_EXPIRED', 401))
       if (endpoint === 'profile') setProfileReply(() => failure('TOKEN_EXPIRED', 401))
-      if (endpoint === 'attendance') setAttendanceReply(() => failure('TOKEN_EXPIRED', 401))
       render(<App />)
-      if (endpoint === 'attendance')
-        await userEvent.click(await screen.findByRole('button', { name: 'Notices', exact: true }))
+      if (endpoint === 'notices') {
+        await findDashboard()
+        setNoticesReply(() => failure('TOKEN_EXPIRED', 401))
+        await userEvent.click(screen.getByRole('button', { name: 'Notices', exact: true }))
+      }
       expect(await screen.findByRole('button', { name: 'Sign in', exact: true })).toBeInTheDocument()
       expect(screen.getByRole('alert')).toHaveTextContent(SESSION_EXPIRED_MESSAGE)
       expect(screen.queryByRole('navigation', { name: 'Student navigation' })).not.toBeInTheDocument()
       await waitFor(() => expect(window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY)).toBeNull())
-      if (endpoint !== 'attendance') expect(academicCalls()).toHaveLength(0)
+      if (endpoint !== 'notices') expect(academicCalls()).toHaveLength(0)
     },
   )
 
   it('shows the existing student login when there is no session', async () => {
     window.localStorage.clear()
+    window.history.replaceState({}, '', '/login/student')
     render(<App />)
     expect(await screen.findByRole('button', { name: 'Sign in', exact: true })).toBeInTheDocument()
     expect(screen.getByText(/New student, faculty and staff accounts need institutional approval/)).toBeInTheDocument()

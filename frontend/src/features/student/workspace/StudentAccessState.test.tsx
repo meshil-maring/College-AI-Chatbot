@@ -3,6 +3,7 @@ import {
   academicCalls,
   expectNoStudentViews,
   failure,
+  findDashboard,
   json,
   meReply,
   refreshReply,
@@ -15,6 +16,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import App from '../../../App.tsx'
+import { queryClient } from '../../../lib/queryClient.ts'
 import { SESSION_EXPIRED_MESSAGE } from '../../../services/shared/sessionEvents.ts'
 import { ACCESS_TOKEN_STORAGE_KEY, REFRESH_TOKEN_STORAGE_KEY } from '../../auth/session/AuthProvider.tsx'
 import { PROFILE } from '../__tests__/studentTestFixtures.ts'
@@ -46,10 +48,14 @@ describe('student account access through the real auth and API boundaries with o
     await act(async () => {
       resolveProfile(json(PROFILE))
     })
+    await findDashboard()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Profile' }))
     expect(await screen.findByText('Welcome, REG-100')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Profile' })).toBeInTheDocument()
     expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/profile'))).toHaveLength(1)
-    expect(academicCalls()).toHaveLength(0)
+    // Only the dashboard's own reads were made, each of them once.
+    const requested = academicCalls().map(([url]) => String(url).split('/students/me/')[1])
+    expect(requested.sort()).toEqual(['notices?limit=3', 'semester-registrations', 'transfer-requests'])
     for (const [url, init] of vi.mocked(fetch).mock.calls) {
       expect(String(url)).not.toMatch(/student_id|institution_id|synthetic-tenant/)
       expect(init?.headers).toMatchObject({ Authorization: `Bearer ${token}` })
@@ -89,7 +95,7 @@ describe('student account access through the real auth and API boundaries with o
           }),
       )
       render(<App />)
-      if (flow === 'proactive') await screen.findByText('Welcome, REG-100')
+      if (flow === 'proactive') await findDashboard()
       await waitFor(() =>
         expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith('/auth/refresh'))).toBe(true),
       )
@@ -123,11 +129,12 @@ describe('student account access through the real auth and API boundaries with o
     expect(screen.getByRole('status')).toHaveTextContent(/institution administrator/)
     expectNoStudentViews()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Sign out', exact: true }))
-    expect(await screen.findByRole('button', { name: 'Sign in', exact: true })).toBeInTheDocument()
+    // A deliberate sign-out returns to the public home page.
+    expect(await screen.findByRole('heading', { name: 'College AI Platform' })).toBeInTheDocument()
     expect(window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY)).toBeNull()
   })
 
-  it('rechecks pending approval without flashing views and opens the profile only after approval', async () => {
+  it('rechecks pending approval without flashing views and opens the dashboard only after approval', async () => {
     const user = userEvent.setup()
     setProfileReply(() => json({ ...PROFILE, approval_status: 'pending' }))
     render(<App />)
@@ -145,7 +152,19 @@ describe('student account access through the real auth and API boundaries with o
     await act(async () => {
       resolve(json(PROFILE))
     })
-    expect(await screen.findByText('Welcome, REG-100')).toBeInTheDocument()
+    await findDashboard()
+  })
+
+  it('keeps the workspace open while an approved profile refreshes in the background', async () => {
+    render(<App />)
+    await findDashboard()
+    setProfileReply(() => new Promise(() => {}))
+    act(() => void queryClient.invalidateQueries({ queryKey: ['student', 'identity-profile'] }))
+    await waitFor(() =>
+      expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/profile'))).toHaveLength(2),
+    )
+    expect(screen.getByRole('navigation', { name: 'Student navigation' })).toBeInTheDocument()
+    expect(screen.queryByText(/Checking your student account/)).not.toBeInTheDocument()
   })
 
   it.each(['network', 'server', 'tenant'])(
@@ -163,7 +182,7 @@ describe('student account access through the real auth and API boundaries with o
       expectNoStudentViews()
       setProfileReply(() => json(PROFILE))
       await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }))
-      expect(await screen.findByText('Welcome, REG-100')).toBeInTheDocument()
+      await findDashboard()
     },
   )
 
@@ -203,7 +222,7 @@ describe('student account access through the real auth and API boundaries with o
         }),
     )
     render(<App />)
-    await screen.findByText('Welcome, REG-100')
+    await findDashboard()
     await waitFor(() =>
       expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith('/auth/refresh'))).toBe(true),
     )

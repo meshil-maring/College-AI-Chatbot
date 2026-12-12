@@ -16,6 +16,8 @@ export interface SectionState<T> {
 
 export interface StudentResourceState<T> extends SectionState<T> {
   readonly reload: () => void
+  /** A request is in flight, including one behind data that is already shown. */
+  readonly refreshing: boolean
   readonly errorCode?: string | null
 }
 
@@ -65,7 +67,7 @@ export function useStudentResource<T>(
   }, [query.isError, query.error, errorCode, reportAccessDenial])
 
   if (accessToken === null) {
-    return { status: 'idle', data: null, error: null, reload: () => undefined }
+    return { status: 'idle', data: null, error: null, refreshing: false, reload: () => undefined }
   }
 
   // A background refresh keeps showing the saved data; only a first load (or a
@@ -82,6 +84,7 @@ export function useStudentResource<T>(
     data: loading ? null : (query.data ?? null),
     error: query.isError ? accessMessage : null,
     errorCode: query.isError ? errorCode : null,
+    refreshing: query.isFetching,
     reload: () => {
       void query.refetch()
     },

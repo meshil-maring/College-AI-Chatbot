@@ -134,7 +134,8 @@ describe('student invitation routes with existing sessions', () => {
   })
 
   it('keeps the ordinary student dashboard available to an already signed-in student', async () => {
-    window.history.replaceState(null, '', '/login/student')
+    // The sign-in page forwards a signed-in visitor to '/', where the workspace opens.
+    window.history.replaceState(null, '', '/')
     saveSession('student')
     render(<App />)
     expect(await screen.findByText('Student workspace')).toBeInTheDocument()

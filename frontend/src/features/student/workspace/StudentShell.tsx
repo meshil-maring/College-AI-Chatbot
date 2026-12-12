@@ -67,7 +67,9 @@ export default function StudentShell() {
     accessDenial === 'STUDENT_INACTIVE' ||
     accessDenial === 'ACCOUNT_INACTIVE'
   if (profile.status !== 'loaded' || inactive || approval !== 'approved' || accessDenial !== null) {
-    const loading = profile.status === 'loading' || profile.status === 'idle'
+    // "Check status again" reloads behind the saved profile, so show its progress
+    // here. An approved student's background refresh leaves the workspace open.
+    const loading = profile.status === 'loading' || profile.status === 'idle' || profile.refreshing
     const title = inactive
       ? 'Account inactive'
       : approval === 'pending'
