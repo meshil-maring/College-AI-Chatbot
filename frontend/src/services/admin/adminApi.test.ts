@@ -3,7 +3,15 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AdminApiError, createFaq, getAdminIdentity, listFaqs, listPendingStudents, listAuditLogs } from './adminApi.ts'
+import {
+  AdminApiError,
+  createFaq,
+  getAdminIdentity,
+  listAuditLogs,
+  listFaqs,
+  listNotices,
+  listPendingStudents,
+} from './adminApi.ts'
 
 describe('adminApi', () => {
   beforeEach(() => {
@@ -40,6 +48,19 @@ describe('adminApi', () => {
     expect(options.method).toBe('GET')
     expect(options.headers).toEqual({ Authorization: 'Bearer test-token' })
     expect(result.is_admin).toBe(true)
+  })
+
+  it('listNotices asks for the drafts as well', async () => {
+    const mockFetch = vi.mocked(fetch)
+    mockFetch.mockImplementation(
+      async () => new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } }),
+    )
+    await listNotices('token')
+    await listNotices('token', 'inst-1')
+    expect(mockFetch.mock.calls.map(([url]) => url)).toEqual([
+      '/api/v1/admin/notices?include_inactive=true',
+      '/api/v1/admin/notices?include_inactive=true&institution_id=inst-1',
+    ])
   })
 
   it('listFaqs sends GET with auth header', async () => {

@@ -62,7 +62,7 @@ def _real_service(db: _RecordingClient | None = None, notices=None):
         ),
         patch("app.services.admin.admin_dashboard.get_admin_client", return_value=db),
         patch(
-            "app.services.admin.admin_dashboard.knowledge_repo.list_notices",
+            "app.services.admin.admin_dashboard.student_content.list_published_notices",
             return_value=notices if notices is not None else [],
         ),
     ):

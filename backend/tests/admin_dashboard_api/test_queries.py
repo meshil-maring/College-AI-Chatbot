@@ -3,6 +3,7 @@ from .support import (
     INACTIVE_ADMIN,
     INST_A,
     INST_B,
+    UUID,
     _authenticated,
     _clean_dependencies,
     client,
@@ -65,7 +66,7 @@ def test_real_service_issues_bounded_queries_for_one_institution() -> None:
     with (
         _real_service(db),
         patch(
-            "app.services.admin.admin_dashboard.knowledge_repo.list_notices",
+            "app.services.admin.admin_dashboard.student_content.list_published_notices",
             return_value=[],
         ) as notices_mock,
     ):
@@ -75,6 +76,7 @@ def test_real_service_issues_bounded_queries_for_one_institution() -> None:
     assert "admin_audit_log" not in db.tables
 
     # Bounded: the recent-notice list is the only list read, and it is limited.
+    assert notices_mock.call_args.args[1:] == (UUID(INST_A),)
     assert notices_mock.call_args.kwargs["limit"] == 5
 
     # No repeated per-metric listing of students: the students table is only

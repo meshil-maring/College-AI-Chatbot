@@ -84,7 +84,7 @@ def test_delete_faq_endpoint_removes_rag_content_and_audits() -> None:
     assert audit_rows[0]["action"] == "faq.delete"
 
 
-def test_create_notice_endpoint_defers_rag_until_publish_and_audits() -> None:
+def test_create_notice_endpoint_saves_a_draft_and_audits() -> None:
     notice = {
         "notice_id": NOTICE_ID,
         "institution_id": INSTITUTION_ID,
@@ -97,9 +97,6 @@ def test_create_notice_endpoint_defers_rag_until_publish_and_audits() -> None:
     db = _audit_db(first_insert=notice)
     with (
         patch("app.services.admin.admin_notices.get_admin_client", return_value=db),
-        patch(
-            "app.services.admin.admin_notices.sync_canonical_text_record"
-        ) as sync_mock,
         patch("app.api.admin.common.get_admin_client", return_value=db),
     ):
         response = client.post(
@@ -114,6 +111,5 @@ def test_create_notice_endpoint_defers_rag_until_publish_and_audits() -> None:
         )
 
     assert response.status_code == 201
-    sync_mock.assert_not_called()
     audit_rows = [r for r in _audit_rows(db) if "action" in r]
     assert audit_rows[0]["action"] == "notice.create"

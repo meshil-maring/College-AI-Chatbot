@@ -109,3 +109,5 @@ revision-managed file deletion cannot bypass review. Raw ingestion creates
 unpublished versions outside the live manifest. Canonical FAQ/notice editors
 retain their existing workflow, while student resource responses retain their
 metadata-only shape and canonical-type exclusions with audience filtering.
+Notices are not copied into retrieval; students and Faculty read them in their
+own workspace.

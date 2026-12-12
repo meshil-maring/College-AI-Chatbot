@@ -12,8 +12,6 @@ from app.schemas.admin.admin import (
     FaqUpdate,
     KnowledgeSourceCreate,
     KnowledgeSourceUpdate,
-    NoticeCreate,
-    NoticeUpdate,
 )
 
 INSTITUTION_ID = uuid4()
@@ -343,84 +341,3 @@ def test_update_and_delete_faq() -> None:
     client.table.return_value.delete.return_value.eq.assert_called_once_with(
         "faq_id", "1"
     )
-
-
-# ============================================================================
-# Notices
-# ============================================================================
-
-
-def test_list_notices_orders_pinned_first() -> None:
-    client = MagicMock()
-    chain = client.table.return_value.select.return_value
-    chain.eq.return_value.eq.return_value.order.return_value.order.return_value.limit.return_value.execute.return_value.data = [
-        {"notice_id": "1"}
-    ]
-
-    rows = repo.list_notices(client, INSTITUTION_ID)
-
-    assert rows == [{"notice_id": "1"}]
-    chain.eq.assert_called_once_with("institution_id", str(INSTITUTION_ID))
-    chain.eq.return_value.eq.assert_called_once_with("is_active", True)
-    chain.eq.return_value.eq.return_value.order.assert_called_once_with(
-        "is_pinned", desc=True
-    )
-    chain.eq.return_value.eq.return_value.order.return_value.order.assert_called_once_with(
-        "published_at", desc=True
-    )
-
-
-def test_create_notice_sets_created_by() -> None:
-    client = MagicMock()
-    client.table.return_value.insert.return_value.execute.return_value.data = [
-        {"notice_id": "1"}
-    ]
-    created_by = uuid4()
-
-    row = repo.create_notice(
-        client, NoticeCreate(title="T", content="C"), created_by
-    )
-
-    assert row == {"notice_id": "1"}
-    inserted = client.table.return_value.insert.call_args.args[0]
-    assert inserted["created_by"] == str(created_by)
-    assert inserted["title"] == "T"
-    assert inserted["priority"] == "normal"
-
-
-def test_create_notice_without_creator_leaves_created_by_absent() -> None:
-    client = MagicMock()
-    client.table.return_value.insert.return_value.execute.return_value.data = [
-        {"notice_id": "1"}
-    ]
-
-    repo.create_notice(client, NoticeCreate(title="T", content="C"))
-
-    inserted = client.table.return_value.insert.call_args.args[0]
-    assert "created_by" not in inserted
-
-
-def test_update_and_delete_notice() -> None:
-    client = MagicMock()
-    client.table.return_value.update.return_value.eq.return_value.execute.return_value.data = [
-        {"notice_id": "1"}
-    ]
-
-    row = repo.update_notice(client, "1", NoticeUpdate(is_pinned=True))
-    assert row == {"notice_id": "1"}
-    client.table.return_value.update.assert_called_once_with({"is_pinned": True})
-
-    repo.delete_notice(client, "1")
-    client.table.return_value.delete.assert_called_once()
-    client.table.return_value.delete.return_value.eq.assert_called_once_with(
-        "notice_id", "1"
-    )
-
-
-def test_update_notice_rejects_empty_payload() -> None:
-    client = MagicMock()
-
-    with pytest.raises(ValueError, match="empty"):
-        repo.update_notice(client, "1", NoticeUpdate())
-
-    client.table.assert_not_called()

@@ -12,6 +12,7 @@ from supabase import Client
 from app.db.supabase import get_admin_client
 from app.repositories.admin import admin_knowledge as knowledge_repo
 from app.repositories.platform import tenancy as tenancy_repo
+from app.repositories.students import student_content
 from app.schemas.admin.admin_dashboard import (
     DashboardCommunication,
     DashboardInstitution,
@@ -46,7 +47,7 @@ QUICK_ACTIONS: tuple[DashboardQuickAction, ...] = (
     DashboardQuickAction(
         view="notices",
         label="Create Notice",
-        description="Publish a notice for students to see.",
+        description="Publish a notice for students and faculty to see.",
     ),
 )
 
@@ -167,13 +168,18 @@ def _communication_summary(
     institution_id: UUID | str,
     recent_limit: int,
 ) -> DashboardCommunication:
-    """Count active FAQs/notices and list a bounded set of recent notices."""
-    recent = knowledge_repo.list_notices(
-        db, institution_id=institution_id, limit=recent_limit
+    """Count active FAQs and published notices, and list the newest of those.
+
+    The list is the one students and Faculty read, so drafts stay out of it.
+    """
+    recent = student_content.list_published_notices(
+        db, institution_id, limit=recent_limit
     )
     return DashboardCommunication(
         active_faqs=_count(db, "faqs", institution_id, is_active=True),
-        active_notices=_count(db, "notices", institution_id, is_active=True),
+        active_notices=_count(
+            db, "notices", institution_id, is_active=True, is_published=True
+        ),
         recent_notices=[
             DashboardRecentNotice(
                 title=str(row.get("title") or ""),

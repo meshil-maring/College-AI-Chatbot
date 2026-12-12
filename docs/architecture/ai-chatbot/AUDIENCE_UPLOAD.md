@@ -184,10 +184,10 @@ Authenticated chat and the student metadata query now use the shared audience
 predicate; student response shape and FAQ/notice exclusions are preserved. Public
 retrieval retains Public/lifecycle/indexing checks and requires the live manifest
 for revision-managed sources. The [implemented API](API.md) documents review,
-concurrency and history behavior. Canonical FAQ/notice synchronization
-deliberately creates public sources today; preserve that explicit workflow and
-prevent uploads from inheriting it accidentally. Keep canonical-only types out
-of the file-upload type selector.
+concurrency and history behavior. Canonical FAQ synchronization deliberately
+creates public sources today; preserve that explicit workflow and prevent
+uploads from inheriting it accidentally. Notices create no source. Keep
+canonical-only types out of the file-upload type selector.
 
 ## Delivery order and acceptance
 

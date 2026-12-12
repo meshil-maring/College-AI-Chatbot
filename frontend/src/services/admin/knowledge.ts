@@ -88,9 +88,11 @@ export async function deleteFaq(accessToken: string, id: string): Promise<void> 
 // Notices
 // ============================================================================
 
+/** Every notice, also those that Unpublish used to make inactive; they are drafts now. */
 export async function listNotices(accessToken: string, institutionId?: string): Promise<Notice[]> {
-  const params = institutionId ? `?institution_id=${encodeURIComponent(institutionId)}` : ''
-  return requestJson<Notice[]>('GET', `${ADMIN_BASE}/notices${params}`, accessToken)
+  const params = new URLSearchParams({ include_inactive: 'true' })
+  if (institutionId) params.set('institution_id', institutionId)
+  return requestJson<Notice[]>('GET', `${ADMIN_BASE}/notices?${params}`, accessToken)
 }
 
 export async function createNotice(accessToken: string, payload: NoticeCreate): Promise<Notice> {

@@ -67,7 +67,7 @@ export function buildDashboardSummary(
       {
         view: 'notices',
         label: 'Create Notice',
-        description: 'Publish a notice for students to see.',
+        description: 'Publish a notice for students and faculty to see.',
       },
     ],
     ...overrides,

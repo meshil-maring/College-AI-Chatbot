@@ -28,8 +28,9 @@ flowchart TD
 ## Data ownership and eligibility
 
 Reuse `knowledge_sources -> documents -> document_versions -> processing_runs`
-and the existing chunk/embedding records. FAQs and notices retain their canonical
-tables and existing synchronization into the retrieval pipeline. Presentation
+and the existing chunk/embedding records. FAQs retain their canonical table and
+existing synchronization into the retrieval pipeline. Notices keep their own table
+and are never copied into it: only students and Faculty read them. Presentation
 adapters must not create a second editable copy of that text.
 
 Treat these as independent dimensions:

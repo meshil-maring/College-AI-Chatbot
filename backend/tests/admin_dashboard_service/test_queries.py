@@ -26,6 +26,8 @@ def test_dashboard_summary_scopes_every_institution_owned_count() -> None:
     for name in ("faqs", "notices"):
         chained = db._registry[name].select.return_value.eq.return_value
         assert ("is_active", True) in [call.args for call in chained.eq.call_args_list]
+    # A notice counts once students and Faculty can read it; a draft does not.
+    chained.eq.return_value.eq.assert_called_once_with("is_published", True)
 
     # Related tables resolve the tenant through an !inner join, never a direct
     # unscoped count.

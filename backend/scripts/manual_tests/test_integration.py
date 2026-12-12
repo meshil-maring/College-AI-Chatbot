@@ -85,7 +85,7 @@ def test_notice_flow(token):
         notice_id = r.json()['notice_id']
         print(f'   Notice ID: {notice_id}', flush=True)
         
-        r2 = http.post(f'{BASE_URL}/api/v1/admin/notices/{notice_id}/publish', headers=headers)
+        r2 = http.patch(f'{BASE_URL}/api/v1/admin/notices/{notice_id}', headers=headers, json={'is_published': True})
         print(f'2. Publish notice: {r2.status_code}', flush=True)
         
         r3 = http.get(f'{BASE_URL}/api/v1/admin/notices/{notice_id}', headers=headers)

@@ -12,8 +12,8 @@ embedding → retrieval) for the Admin API WITHOUT modifying it:
   * updates and deletes purge stale retrieval content (chunks + embeddings)
     so superseded versions never remain retrievable
 
-This module also hosts the shared canonical-text synchronization engine used
-by the FAQ and notice services — the database record is the source of truth
+This module also hosts the canonical-text synchronization engine of the FAQ
+service; notices only use its removal. The database record is the source of truth
 and its rendered text is stored/synced through the existing
 document/version/processing pipeline while preserving institution scope.
 """
@@ -410,12 +410,12 @@ def delete_document(document_id: UUID | str, client: Client | None = None) -> di
     return {"deleted": True, "document_id": str(document_id)}
 
 # ============================================================================
-# Canonical-text synchronization engine (FAQ / notice RAG sync)
+# Canonical-text synchronization engine (FAQ RAG sync)
 # ============================================================================
-# A FAQ/notice record is the source of truth. Its rendered canonical text is
+# A FAQ record is the source of truth. Its rendered canonical text is
 # stored as a .txt document inside a dedicated knowledge source for the
 # record's institution scope and pushed through the existing document /
-# version / processing pipeline. The FAQ/notice id is recorded in the
+# version / processing pipeline. The FAQ id is recorded in the
 # document version's ``version_label`` field (e.g. "faq:<uuid>") which is
 # used to locate and supersede the synthetic document on later updates.
 
@@ -446,7 +446,7 @@ def _get_or_create_canonical_knowledge_source(
         "title": title,
         "authority_level": "official",
         "lifecycle_status": "published",
-        # FAQ/notice synchronization is the existing deliberate public
+        # FAQ synchronization is the existing deliberate public
         # publication workflow. Type alone is never used for authorization.
         "visibility": "public",
         "created_by_user_id": str(actor_user_id),

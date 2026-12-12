@@ -121,6 +121,7 @@ export interface Notice {
   category: string
   priority: string
   is_active: boolean
+  is_published: boolean
   is_pinned: boolean
   published_at: string | null
   expires_at: string | null
@@ -147,6 +148,8 @@ export interface NoticeUpdate {
   category?: string | null
   priority?: string | null
   is_active?: boolean | null
+  /** Publishing also activates and dates the notice; the server decides both. */
+  is_published?: boolean | null
   is_pinned?: boolean | null
   published_at?: string | null
   expires_at?: string | null

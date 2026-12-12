@@ -1,8 +1,4 @@
-/**
- * Phase Admin-4 — Notice manager.
- *
- * CRUD for notices with publish/unpublish and pin/unpin.
- */
+/** The administrator's notices: write, edit, publish, unpublish and delete. */
 
 import { useCallback, useEffect, useState } from 'react'
 import { useApiQuery } from '../../../hooks/useApiQuery.ts'
@@ -12,6 +8,9 @@ import { deleteNotice, listNotices, updateNotice } from '../../../services/admin
 import type { Notice } from '../../../types/admin.ts'
 import NoticeForm from './NoticeForm.tsx'
 import { notification } from '../../../lib/notifications/notification.ts'
+
+/** Students and faculty see a notice when both are set; any other one is a draft. */
+const isPublished = (notice: Notice) => notice.is_active && notice.is_published
 
 export default function NoticeManager() {
   const { accessToken } = useAuth()
@@ -61,13 +60,14 @@ export default function NoticeManager() {
     [accessToken],
   )
 
-  const handleToggleActive = useCallback(
+  const handleTogglePublished = useCallback(
     async (notice: Notice) => {
       if (accessToken === null) return
+      setError(null)
       try {
-        const updated = await updateNotice(accessToken, notice.notice_id, { is_active: !notice.is_active })
+        const updated = await updateNotice(accessToken, notice.notice_id, { is_published: !isPublished(notice) })
         updateNotices((prev) => prev.map((n) => (n.notice_id === updated.notice_id ? updated : n)))
-        notification.success(updated.is_active ? 'Notice published successfully' : 'Notice unpublished successfully')
+        notification.success(isPublished(updated) ? 'Notice published successfully' : 'Notice unpublished successfully')
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to update notice.')
       }
@@ -121,7 +121,7 @@ export default function NoticeManager() {
                 <div className="min-w-0 flex-1 basis-full sm:basis-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium text-content break-words">{notice.title}</span>
-                    {!notice.is_active && (
+                    {!isPublished(notice) && (
                       <span className="rounded bg-raised px-2 py-0.5 text-xs text-muted">draft</span>
                     )}
                     {notice.is_pinned && (
@@ -133,10 +133,10 @@ export default function NoticeManager() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => handleToggleActive(notice)}
+                    onClick={() => handleTogglePublished(notice)}
                     className="rounded border border-control bg-surface px-2 py-1 text-xs text-muted hover:bg-hover"
                   >
-                    {notice.is_active ? 'Unpublish' : 'Publish'}
+                    {isPublished(notice) ? 'Unpublish' : 'Publish'}
                   </button>
                   <button
                     type="button"

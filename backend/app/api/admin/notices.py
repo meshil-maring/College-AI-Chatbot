@@ -60,7 +60,7 @@ def update_notice(
     current_user: dict = Depends(_ADMIN),
 ) -> dict:
     common.assert_row_tenant(current_user, admin_notices.get_notice(notice_id).get("institution_id"))
-    updated = admin_notices.update_notice(notice_id, payload, current_user["user_id"])
+    updated = admin_notices.update_notice(notice_id, payload)
     common.record_audit(
         current_user,
         "notice.update",

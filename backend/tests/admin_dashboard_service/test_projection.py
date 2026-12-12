@@ -11,7 +11,7 @@ def test_dashboard_summary_bounds_recent_notices() -> None:
     """The dashboard is a summary: the recent list must stay bounded."""
     db = _db()
     with patch(
-        "app.services.admin.admin_dashboard.knowledge_repo.list_notices",
+        "app.services.admin.admin_dashboard.student_content.list_published_notices",
         return_value=[],
     ) as notices_mock:
         svc.get_dashboard_summary(
@@ -87,7 +87,7 @@ def test_recent_notices_are_projected_without_identifiers() -> None:
         }
     ]
     with patch(
-        "app.services.admin.admin_dashboard.knowledge_repo.list_notices",
+        "app.services.admin.admin_dashboard.student_content.list_published_notices",
         return_value=rows,
     ):
         communication = svc._communication_summary(db, "inst-1", 5)

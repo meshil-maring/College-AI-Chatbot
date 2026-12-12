@@ -29,6 +29,7 @@ def _db(counts: dict[str, int] | None = None):
         eq1 = sel.eq.return_value
         eq1.execute.return_value = response
         eq1.eq.return_value.execute.return_value = response
+        eq1.eq.return_value.eq.return_value.execute.return_value = response
         eq1.in_.return_value.execute.return_value = response
         registry[name] = m
         return m
@@ -39,8 +40,8 @@ def _db(counts: dict[str, int] | None = None):
 
 
 def _no_notices():
-    """Stub the shared notice-listing repository used for recent notices."""
+    """Stub the read of published notices used for recent notices."""
     return patch(
-        "app.services.admin.admin_dashboard.knowledge_repo.list_notices",
+        "app.services.admin.admin_dashboard.student_content.list_published_notices",
         return_value=[],
     )

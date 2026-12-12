@@ -54,8 +54,9 @@ are explicitly labeled and do not fabricate missing administrator approval.
 
 The migration preserves existing source metadata, file rows, visibility and role
 grants. Restricted, draft, expired, future, unindexed and metadata-only sources
-receive no live pointer or inferred audience. Canonical FAQ/notice sources keep
-their existing explicitly public workflow and are excluded from this backfill.
+receive no live pointer or inferred audience. Canonical FAQ sources keep their
+existing explicitly public workflow; FAQ and notice sources are excluded from
+this backfill.
 
 ## Application and deployment boundary
 

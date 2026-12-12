@@ -170,7 +170,7 @@ def _authenticated(
             return_value=MagicMock(),
         ),
         patch(
-            "app.services.admin.admin_dashboard.knowledge_repo.list_notices",
+            "app.services.admin.admin_dashboard.student_content.list_published_notices",
             return_value=[],
         ),
         patch(

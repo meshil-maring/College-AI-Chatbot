@@ -2,6 +2,10 @@ import { useCallback, useState } from 'react'
 import { useAuth } from '../../auth/session/AuthProvider.tsx'
 import { createNotice, updateNotice } from '../../../services/admin/adminApi.ts'
 import type { Notice, NoticeCreate } from '../../../types/admin.ts'
+import { formatLabel } from '../../student/shared/studentFormat.ts'
+
+/** The categories the database accepts; it refuses any other. */
+const CATEGORIES = ['general', 'academic', 'event', 'holiday', 'exam', 'other']
 
 export default function NoticeForm({
   initial,
@@ -32,7 +36,7 @@ export default function NoticeForm({
       const payload: NoticeCreate = {
         title: title.trim(),
         content: content.trim(),
-        category: category.trim() || 'general',
+        category,
         priority: priority.trim() || 'normal',
       }
       const saved = initial
@@ -74,12 +78,17 @@ export default function NoticeForm({
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
           <span className="text-xs text-muted">Category</span>
-          <input
-            type="text"
+          <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="mt-1 w-full rounded-lg border border-control bg-surface px-3 py-2 text-sm text-content focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-          />
+          >
+            {CATEGORIES.map((value) => (
+              <option key={value} value={value}>
+                {formatLabel(value)}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="block">
           <span className="text-xs text-muted">Priority</span>

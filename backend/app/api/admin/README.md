@@ -15,7 +15,7 @@ permission dependency; it contains no endpoint handlers.
 | `knowledge_sources.py` | Knowledge source creation, listing and updates |
 | `documents.py` | Document listing, upload, versions and deletion |
 | `faqs.py` | FAQ management and publication |
-| `notices.py` | Notice management |
+| `notices.py` | Notice management; `PATCH` with `is_published` publishes or unpublishes |
 | `student_approvals.py` | Pending student account queue, approval and rejection |
 | `student_onboarding.py` | Student invitations, identity review, paginated directory, authenticated pending invitation email correction/edits/cancellation, profile edits, access state and guarded deletion |
 | `audit.py` | Audit log queries |
@@ -47,8 +47,9 @@ rosters, attendance, examinations and faculty teaching APIs are retired.
 
 Document upload/version URLs delegate to the shared revision workflow and leave
 the current published manifest intact. File-source PATCH and revision-managed
-deletion require the new reviewed workflow; canonical FAQ/notice editors retain
-their existing explicitly public synchronization. See the
+deletion require the new reviewed workflow; the canonical FAQ editor retains
+its existing explicitly public synchronization. Notices are never copied into
+the AI sources: only students and Faculty read them. See the
 [resource API contract](../../../../docs/architecture/ai-chatbot/API.md).
 
 ## Adding an endpoint

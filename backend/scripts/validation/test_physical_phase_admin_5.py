@@ -9,7 +9,7 @@ application and live database:
   * learning-resource upload -> R2 -> extraction -> chunking -> embedding
     -> ready -> grounded chatbot answer
   * regulation/policy upload + retrieval
-  * notices create/update/publish + RAG sync
+  * notices create/update, kept out of the AI sources
   * results / test-results / attendance publish + student My Academics
   * CSV result upload with row-level validation
   * security: role gating (401/403), student isolation, no student_id injection
@@ -348,7 +348,7 @@ def notice_journey(admin_token: str) -> None:
 
     marker = f"notice:{notice_id}"
     doc = find_version_label_document(marker)
-    check("Notice RAG sync created synthetic document", doc is not None, marker)
+    check("Notice stays out of the AI sources", doc is None, marker)
 
     with httpx.Client(timeout=120.0) as http:
         deleted = http.delete(

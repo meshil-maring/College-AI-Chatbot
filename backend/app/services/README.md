@@ -48,7 +48,9 @@ continue to own database access and schemas continue to own request/response typ
 
 `students/student_notices.py` lists published notices for students, after checking
 their student record, and for Faculty through `get_member_notices`, whose route
-guard pins the institution. Both see the same notices.
+guard pins the institution. Both see the same notices. `admin/admin_notices.py`
+publishes them: that sets the date they are sorted by, unpublishing makes a notice
+a draft again, and neither copies it into the AI Assistant's sources.
 
 `students/student_directory.py` reads the institution-admin directory with
 server-validated `students.read` permission and tenant-scoped academic placement.

@@ -30,7 +30,7 @@ const descriptions: Partial<Record<AdminView, string>> = {
   'staff-faculty':
     'Approve staff and faculty into a department, keep their departments up to date and give staff extra permissions.',
   approvals: 'Register students, send secure account setup links, and review self-registration requests.',
-  notices: 'Create and manage information shared with your institution.',
+  notices: 'Write notices for students and faculty. They see a notice once you publish it.',
   documents: 'Manage the documents and knowledge sources used by your institution’s AI.',
   faqs: 'Maintain clear answers to frequently asked questions.',
 }
