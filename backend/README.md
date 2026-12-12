@@ -15,6 +15,7 @@ the layout without loading application settings or connecting to services.
 | `app/schemas/` | Pydantic models grouped by feature; see the [schemas guide](app/schemas/README.md) |
 | `app/services/` | Services grouped by feature; see the [services guide](app/services/README.md) |
 | `tests/` | Automated pytest regression suite |
+| `conftest.py` | Offline placeholder settings that pytest uses instead of `.env` |
 | `evaluation/` | Retrieval evaluation code, dataset and evaluation reports |
 | `scripts/diagnostics/` | Manual schema, authentication and FAQ sync debugging |
 | `scripts/manual_tests/` | Manual API and integration checks |
@@ -24,7 +25,8 @@ the layout without loading application settings or connecting to services.
 | `.env.example` | Environment configuration template |
 | `../logs/backend/` | Local backend test output (ignored by Git) |
 
-Run backend commands from this directory so settings load `backend/.env`.
+Run backend commands from this directory so settings load `backend/.env`. The
+automated tests are the exception: `conftest.py` keeps them offline.
 See the [repository README](../README.md) for setup, startup and test commands,
 and the [scripts guide](scripts/README.md) for manual tools.
 

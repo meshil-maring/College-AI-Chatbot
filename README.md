@@ -139,8 +139,14 @@ uv run python -m pytest tests --ignore=tests/test_physical_validation_phase_4_4.
 npm run test            # vitest run
 ```
 
+The backend tests run offline: `backend/conftest.py` gives them placeholder settings, so they never
+use the credentials in `backend/.env` or contact a live service. To run them against the local
+Supabase stack instead, see the [local database guide](docs/architecture/local-database.md).
+
 `tests/test_physical_validation_phase_4_4.py` is a *physical* validation test that requires a live
 backend plus real Supabase/OpenRouter credentials, so it is excluded from the default regression run.
+To run it, or any other test skipped for manual opt-in, export the credentials in the shell first,
+because tests do not use `.env`.
 
 ## Manual and validation scripts
 

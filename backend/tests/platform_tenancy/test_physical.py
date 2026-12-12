@@ -15,8 +15,9 @@ from .support import (
 # legacy backfill, the scope columns, and that pre-existing data survived.
 # They are skipped in the default suite and run only when a reviewer opts in,
 # matching the existing ``test_attendance_phase_6_7.py`` pattern. No credentials
-# are hardcoded — the app's ``.env`` service-role config is reused. Every check
-# is READ-ONLY: it never inserts, updates or deletes anything.
+# are hardcoded — export the service-role config in the shell, because pytest
+# does not use ``.env`` (see ``conftest.py``). Every check is READ-ONLY: it
+# never inserts, updates or deletes anything.
 
 
 @pytest.mark.skip(reason="Live-database validation requires explicit manual opt-in")

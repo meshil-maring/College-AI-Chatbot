@@ -20,14 +20,14 @@ def collect_runtime_checks(cfg: Settings, *, is_local: bool) -> list[Configurati
         )
     )
 
-    # DEBUG=true leaks chat timing diagnostics (settings.debug gates the
+    # APP_DEBUG=true leaks chat timing diagnostics (settings.debug gates the
     # "diagnostics" metadata block) and must never be shipped to production.
     checks.append(
         ConfigurationCheck(
-            name="DEBUG",
+            name="APP_DEBUG",
             ok=not cfg.debug or is_local,
             detail=(
-                "enabled (set DEBUG=false outside local development/testing)"
+                "enabled (set APP_DEBUG=false outside local development/testing)"
                 if cfg.debug
                 else "disabled"
             ),

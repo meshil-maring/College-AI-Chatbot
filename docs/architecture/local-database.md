@@ -28,7 +28,8 @@ BACKEND_ENV=local .venv/Scripts/python -m uvicorn app.main:app --reload
 
 With `BACKEND_ENV=local`, startup fails if `SUPABASE_URL` is not a local
 address, so a misconfigured local run cannot reach the live project. Without
-the variable, nothing changes: `.env` is read exactly as before.
+the variable, the app reads `.env` exactly as before, and pytest stays offline
+with the placeholder settings in `backend/conftest.py`.
 
 Local Studio runs at <http://127.0.0.1:54323>.
 

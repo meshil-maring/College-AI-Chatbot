@@ -86,7 +86,7 @@ def test_production_startup_requires_email_configuration() -> None:
     cfg = Settings(
         _env_file=None,
         environment="production",
-        debug=False,
+        APP_DEBUG=False,
         allowed_hosts="api.example.edu",
         supabase_url="https://project.supabase.co",
         supabase_publishable_key="public-placeholder",

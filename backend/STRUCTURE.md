@@ -38,6 +38,7 @@ backend/
     db/                         # Database client construction
     middleware/                 # HTTP middleware
     models/                     # Reserved package; currently has no model definitions
+  conftest.py                   # Offline settings pytest uses instead of .env
   tests/                        # Automated tests
   evaluation/                   # Retrieval evaluation harness and datasets
   scripts/
@@ -181,7 +182,8 @@ Default pytest discovery is limited to `tests/` in `pyproject.toml`; live-stack
 validation scripts under `scripts/` are explicit manual entry points.
 Authentication fixtures shared by legacy account tests live in `tests/auth_fixtures/`.
 JWT/identity and hardening tests live in `tests/authentication/`, document pipeline
-tests in `tests/knowledge/`, history tests in `tests/ai/history/`, and organization
+tests in `tests/knowledge/`, history tests in `tests/ai/history/`, startup
+configuration tests in `tests/startup_configuration/`, and organization
 foundation tests in `tests/platform_tenancy/`. These groups preserve the original
 test cases while keeping support and behavior-specific modules within size limits.
 AI generation API, persistence, citations, response projection and public contract/

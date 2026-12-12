@@ -91,7 +91,8 @@ def test_staff_cannot_access_admin_only_operations():
         _clear()
     assert r1.status_code == 403
     assert r2.status_code == 403
-    assert r3.status_code == 404
+    # Reading one student has no endpoint; the path only accepts admin changes.
+    assert r3.status_code == 405
 
 
 def test_platform_staff_cannot_obtain_platform_admin_authority():
