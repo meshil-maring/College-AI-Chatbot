@@ -40,10 +40,15 @@ export function isOpenTransfer(status: TransferStatus) {
   return status === 'submitted' || status === 'under_review'
 }
 
+/** "Section A", whether the section is named "A" or already "Section A". */
+export function sectionLabel(name: string) {
+  return /^section\b/i.test(name.trim()) ? name.trim() : `Section ${name.trim()}`
+}
+
 /** "B.Tech CSE · Section A (2024 batch, Semester 3)" */
 export function describeSection(section: TransferSection | null) {
   if (!section) return 'Section unavailable'
-  return `${section.program_name} · Section ${section.section_name} (${section.batch_name}, ${section.program_semester_name})`
+  return `${section.program_name} · ${sectionLabel(section.section_name)} (${section.batch_name}, ${section.program_semester_name})`
 }
 
 export function seatSummary(section: TransferSection) {

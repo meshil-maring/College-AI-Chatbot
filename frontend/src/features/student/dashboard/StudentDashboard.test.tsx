@@ -111,6 +111,13 @@ describe('StudentDashboard', () => {
     expect(onNavigate).toHaveBeenCalledWith('transfer-requests')
   })
 
+  it('does not repeat the word Section when it is part of the name', async () => {
+    const items = [{ ...semester, section_name: 'Section A' }]
+    vi.mocked(getMySemesters).mockResolvedValue({ institution_id: 'inst-1', items })
+    render(<StudentDashboard navigation={ALL_VIEWS} onNavigate={vi.fn()} />)
+    expect(await screen.findByText('2023 batch · Section A')).toBeInTheDocument()
+  })
+
   it('labels widgets without a backend API as coming soon', async () => {
     render(<StudentDashboard navigation={ALL_VIEWS} onNavigate={vi.fn()} />)
     for (const name of ['CGPA', "Today's Schedule", 'Upcoming Deadlines'])

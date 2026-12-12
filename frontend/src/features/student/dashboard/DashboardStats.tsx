@@ -4,6 +4,7 @@ import { FileText, GraduationCap, Layers, Percent, type LucideIcon } from 'lucid
 import type { StudentSemester } from '../../../types/semesterRegistration.ts'
 import { Badge } from '../../admin/staff-faculty/StaffFacultyUI.tsx'
 import { attendancePercent, attendedLabel } from '../../attendance/attendanceLabels.ts'
+import { sectionLabel } from '../../transfers/transferLabels.ts'
 import StatCard from '../../workspace/dashboard/StatCard.tsx'
 import { termCount } from '../attendance/attendanceTerms.ts'
 import { ComingSoonBadge } from './DashboardStates.tsx'
@@ -24,7 +25,7 @@ function ProgramCard({ semester }: { semester: DashboardRead<StudentSemester | n
             {term.program_name}
           </p>
           <p className="truncate text-sm text-muted">
-            {term.batch_name} · Section {term.section_name}
+            {term.batch_name} · {sectionLabel(term.section_name)}
           </p>
         </>
       ) : (
