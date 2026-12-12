@@ -26,7 +26,7 @@ function GatewayCard({ entry }: { entry: GatewayEntry }) {
       <h3 className="mt-5 font-semibold text-content text-card">{entry.label}</h3>
       <p className="mt-2 flex-1 text-sm leading-6 text-muted">{entry.description}</p>
       <span className="mt-4 text-sm font-semibold text-accent">
-        Continue <span aria-hidden="true">â†’</span>
+        Continue <span aria-hidden="true">→</span>
       </span>
     </a>
   )
@@ -172,7 +172,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="border-t border-line px-8 py-6 text-center text-xs text-muted">
-        Demo gateway Â· Access is enforced by the platform backend, not this page.
+        Demo gateway · Access is enforced by the platform backend, not this page.
       </footer>
 
       {moreOpen ? (

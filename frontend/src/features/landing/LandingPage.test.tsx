@@ -48,6 +48,13 @@ describe('Phase 7.11 demo landing role gateway', () => {
     )
   })
 
+  it('shows the card arrows and footer separator as readable characters', () => {
+    // Saving this page with the wrong encoding once turned them into garbled text.
+    render(<App />)
+    expect(screen.getAllByText('→')).toHaveLength(GATEWAY_ENTRIES.length)
+    expect(screen.getByText(/^Demo gateway · Access is enforced/)).toBeInTheDocument()
+  })
+
   it('maps each presentation label to the intended role semantic', () => {
     expect(Object.fromEntries(GATEWAY_ENTRIES.map((entry) => [entry.label, entry.role]))).toEqual({
       'Public AI Chat': 'public',
