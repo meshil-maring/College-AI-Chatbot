@@ -8,7 +8,7 @@ URL prefix, permissions or request/response models.
 
 | Package | Router modules |
 | --- | --- |
-| `academics/` | `academic_setup.py`: five-entity API (departments, programs, academic years, semesters, courses); `academic_structure.py`: versioned curricula, program semesters, cohorts, class sections and offerings; `teaching_assignments.py`: `/teaching-assignments` for administrators and Heads of Department; `my_classes.py`: `/my-classes` reads for Faculty |
+| `academics/` | `academic_setup.py`: five-entity API (departments, programs, academic years, semesters, courses); `academic_structure.py`: versioned curricula, program semesters, cohorts, class sections and offerings; `teaching_assignments.py`: `/teaching-assignments` for administrators and Heads of Department; `my_classes.py`: `/my-classes` reads for Faculty; `class_attendance.py`: attendance of one of those classes, and a student's own |
 | `admin/` | `admin.py` assembles feature routers; see the [Admin API guide](admin/README.md). `student_onboarding.py` provisions students, sends setup links, exposes the directory, and routes permission-checked profile management |
 | `ai/` | `conversations.py`, `chat_turns.py` (authenticated read-only recovery status) |
 | `auth/` | Core auth feature routers, student login, registration and development tools; see the [Auth API guide](auth/README.md) |
@@ -63,6 +63,15 @@ student registration grants and never restores retired package routes.
 section (`/my-classes/sections/{section_id}`) with their student lists. The database
 opens a class for its teacher, the section's Class In-Charge and the department's
 Head; every other class returns `404 CLASS_NOT_FOUND`.
+
+`academics/class_attendance.py` keeps the attendance of one of those classes under
+`/my-classes/{offering_id}/attendance`: `GET` reads the classes held and each student's
+share, `POST` marks a class, and `GET`, `PATCH` and `DELETE` on `/{session_id}` read,
+correct and remove one. Changes carry the version they were made on; a newer one returns
+`409 ATTENDANCE_CHANGED`. `GET /my-attendance` and `/my-attendance/{offering_id}` read the
+signed-in student's own attendance with `registration.own.read` and name no student.
+Reads return `503 ATTENDANCE_NOT_INSTALLED` until the `20261212030000`–`20261212050000`
+database updates are applied.
 
 `members/members.py` gives Faculty their own employee profile with current
 responsibilities (`GET /members/me/profile`, needs `profile.own.read`) and the

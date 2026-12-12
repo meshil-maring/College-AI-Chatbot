@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
+import { ClipboardCheck } from 'lucide-react'
 import { queryClient } from '../../../lib/queryClient.ts'
 import type { SubjectClassDetails } from '../../../types/faculty/myClasses.ts'
-import { BUTTON_CLASS } from '../../admin/staff-faculty/StaffFacultyUI.tsx'
+import { BUTTON_CLASS, PRIMARY_BUTTON_CLASS } from '../../admin/staff-faculty/StaffFacultyUI.tsx'
 import { SectionCard } from '../../student/shared/SectionState.tsx'
 import WorkspaceLink from '../../workspace/WorkspaceLink.tsx'
 import type { FacultySource } from '../shared/facultySource.ts'
@@ -10,7 +11,7 @@ import { classPlacement, peopleList, sectionTitle } from './classLabels.ts'
 import ClassPageHeader from './ClassPageHeader.tsx'
 import { subjectClassOptions } from './classQueries.ts'
 import ClassReadState from './ClassReadState.tsx'
-import { classSectionPath } from './classRoutes.ts'
+import { classAttendancePath, classSectionPath, markClassPath } from './classRoutes.ts'
 import StudentTable from './tables/StudentTable.tsx'
 
 /** One subject taught to one section, with the students in it. */
@@ -22,8 +23,26 @@ export default function ClassPage({ source, offeringId }: { source: FacultySourc
       <ClassPageHeader
         title={data ? `${data.subject_name} (${data.subject_code})` : 'Class'}
         description={data && classPlacement(data)}
+        actions={data && <AttendanceLinks data={data} />}
       />
       {data ? <ClassDetails data={data} /> : <ClassReadState query={query} loading="Loading the class…" />}
+    </>
+  )
+}
+
+/** Everyone who opens the class sees its attendance; marking a class is the teacher's daily task. */
+function AttendanceLinks({ data }: { data: SubjectClassDetails }) {
+  return (
+    <>
+      <WorkspaceLink href={classAttendancePath(data.academic_offering_id)} className={BUTTON_CLASS}>
+        View attendance
+      </WorkspaceLink>
+      {data.is_teacher && data.period === 'current' ? (
+        <WorkspaceLink href={markClassPath(data.academic_offering_id)} className={PRIMARY_BUTTON_CLASS}>
+          <ClipboardCheck aria-hidden="true" className="size-4" />
+          Mark attendance
+        </WorkspaceLink>
+      ) : null}
     </>
   )
 }

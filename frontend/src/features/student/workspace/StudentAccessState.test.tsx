@@ -54,8 +54,13 @@ describe('student account access through the real auth and API boundaries with o
     expect(screen.getByRole('heading', { name: 'Profile' })).toBeInTheDocument()
     expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/profile'))).toHaveLength(1)
     // Only the dashboard's own reads were made, each of them once.
-    const requested = academicCalls().map(([url]) => String(url).split('/students/me/')[1])
-    expect(requested.sort()).toEqual(['notices?limit=3', 'semester-registrations', 'transfer-requests'])
+    const requested = academicCalls().map(([url]) => String(url).split(/\/v1\/(?:students\/me\/)?/)[1])
+    expect(requested.sort()).toEqual([
+      'my-attendance',
+      'notices?limit=3',
+      'semester-registrations',
+      'transfer-requests',
+    ])
     for (const [url, init] of vi.mocked(fetch).mock.calls) {
       expect(String(url)).not.toMatch(/student_id|institution_id|synthetic-tenant/)
       expect(init?.headers).toMatchObject({ Authorization: `Bearer ${token}` })

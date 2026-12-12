@@ -23,8 +23,10 @@ export function visibleRows<Row extends ClassSectionLabel>(rows: readonly Row[],
   return showEarlier ? [...open, ...rows.filter((row) => row.period === 'earlier')] : open
 }
 
-/** Match a student by name, register number, university roll number or email. */
-export function searchStudents(students: readonly ClassStudent[], search: string): readonly ClassStudent[] {
+type Searchable = Pick<ClassStudent, 'name' | 'register_number' | 'university_roll_number'> & { email?: string | null }
+
+/** Match a student by name, register number, university roll number or, where a list has it, email. */
+export function searchStudents<Row extends Searchable>(students: readonly Row[], search: string): readonly Row[] {
   const needle = search.trim().toLowerCase()
   if (!needle) return students
   return students.filter((student) =>

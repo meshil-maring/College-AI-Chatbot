@@ -34,6 +34,10 @@ describe('My Classes', () => {
       expect(within(row).getByText(text)).toBeInTheDocument()
     expect(within(row).getByText('38 registered')).toBeInTheDocument()
     expect(within(row).getByText('2 not registered yet')).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: 'Attendance of Programming, CSE 2026 · Section A' })).toHaveAttribute(
+      'href',
+      `/faculty/classes/${OFFERING}/attendance`,
+    )
     const link = within(row).getByRole('link', { name: 'View students of Programming, CSE 2026 · Section A' })
     await userEvent.click(link)
     expect(window.location.pathname).toBe(`/faculty/classes/${OFFERING}`)

@@ -4,6 +4,7 @@ export type StudentView =
   | 'dashboard'
   | 'profile'
   | 'registration'
+  | 'attendance'
   | 'notices'
   | 'resources'
   | 'assistant'
@@ -19,6 +20,7 @@ export const STUDENT_NAV_ITEMS: readonly StudentNavItem[] = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'profile', label: 'Profile' },
   { key: 'registration', label: 'Semester Registration' },
+  { key: 'attendance', label: 'Attendance' },
   { key: 'transfer-requests', label: 'Transfer Requests' },
   { key: 'notifications', label: 'Notifications' },
   { key: 'notices', label: 'Notices' },
@@ -30,12 +32,22 @@ const PERMISSIONS: Record<StudentView, string> = {
   dashboard: 'profile.own.read',
   profile: 'profile.own.read',
   registration: 'registration.own.read',
+  // A student's attendance belongs to the subjects they registered for.
+  attendance: 'registration.own.read',
   notices: 'notices.read',
   resources: 'documents.read',
   assistant: 'ai.chat',
   'transfer-requests': 'transfers.read',
   notifications: 'notifications.own.read',
 }
+
+const STUDENT_ONLY: readonly StudentView[] = [
+  'dashboard',
+  'registration',
+  'attendance',
+  'transfer-requests',
+  'notifications',
+]
 
 export function buildStudentNavigation(
   role: string | null,
@@ -44,7 +56,7 @@ export function buildStudentNavigation(
   if (!['student', 'staff', 'faculty'].includes(role ?? '')) return []
   return STUDENT_NAV_ITEMS.filter(
     (item) =>
-      (!['dashboard', 'registration', 'transfer-requests', 'notifications'].includes(item.key) || role === 'student') &&
+      (!STUDENT_ONLY.includes(item.key) || role === 'student') &&
       (permissions === undefined || hasPermission(permissions, PERMISSIONS[item.key])),
   )
 }
@@ -53,6 +65,7 @@ export const STUDENT_VIEW_HEADINGS: Record<StudentView, string> = {
   dashboard: 'Dashboard',
   profile: 'Profile',
   registration: 'Semester Registration',
+  attendance: 'Attendance',
   notices: 'Notices',
   resources: 'Learning Resources',
   assistant: 'AI Assistant',

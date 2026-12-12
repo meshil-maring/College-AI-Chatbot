@@ -5,6 +5,7 @@ import pytest
 
 from app.core.errors import AppError
 from app.services.academics import student_transfers as service
+from app.services.students import student_context as context_service
 from ..support import TENANT, principal
 
 
@@ -17,9 +18,9 @@ def student_user(permissions):
 
 def student_context(user):
     return (
-        patch.object(service.student_context, "get_student_context",
+        patch.object(context_service, "get_student_context",
                      return_value={"student_id": str(uuid4()), "institution_id": TENANT}),
-        patch.object(service.student_context, "assert_student_context_tenant"),
+        patch.object(context_service, "assert_student_context_tenant"),
     )
 
 

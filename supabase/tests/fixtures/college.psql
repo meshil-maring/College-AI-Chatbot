@@ -1,0 +1,96 @@
+-- A small college for the database tests: one program with two sections, its
+-- teachers, heads and students. Include it inside a test's transaction, after the
+-- role is set: `\ir ../fixtures/college.psql`. It is not a test itself, so it does
+-- not end in .sql.
+--
+-- The dates follow today. The term began 30 days ago and runs for 90 more.
+
+-- Fixture IDs by name, so the rules below read as sentences.
+CREATE FUNCTION pg_temp.id(p_name text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$
+    SELECT md5('my-classes:' || p_name)::uuid;
+$$;
+
+-- One college. Computer Science runs B.Tech CSE with sections A and B; its
+-- calculus subject belongs to Mathematics. Dates follow today.
+INSERT INTO organizations (organization_id, name, organization_code, official_email, contact_information)
+VALUES (pg_temp.id('org'), 'Class Org', 'CLSORG', 'org@classes.test', 'n/a');
+UPDATE organizations SET status = 'active' WHERE organization_id = pg_temp.id('org');
+INSERT INTO institutions (institution_id, name, code, organization_id)
+SELECT pg_temp.id(n), n, upper('CLS' || n), pg_temp.id('org') FROM unnest(ARRAY['college', 'other']) n;
+UPDATE institutions SET status = 'active' WHERE organization_id = pg_temp.id('org');
+INSERT INTO departments (department_id, institution_id, name, code)
+SELECT pg_temp.id(n), pg_temp.id('college'), n, upper(n) FROM unnest(ARRAY['cse', 'maths']) n;
+INSERT INTO programs (program_id, department_id, name, code, degree_type, duration_years)
+VALUES (pg_temp.id('btech'), pg_temp.id('cse'), 'B.Tech CSE', 'BTCSE', 'B.Tech', 4);
+INSERT INTO academic_years (academic_year_id, institution_id, name, code, start_date, end_date)
+VALUES (pg_temp.id('year'), pg_temp.id('college'), 'This year', 'THIS', current_date - 60, current_date + 300);
+INSERT INTO semesters (semester_id, academic_year_id, name, code, semester_number, start_date, end_date)
+VALUES (pg_temp.id('term'), pg_temp.id('year'), 'Odd', 'ODD', 1, current_date - 30, current_date + 90);
+INSERT INTO program_semesters (program_semester_id, institution_id, program_id, name, code, semester_number)
+VALUES (pg_temp.id('sem1'), pg_temp.id('college'), pg_temp.id('btech'), 'Semester 1', 'SEM-1', 1);
+INSERT INTO curriculum_versions (curriculum_version_id, institution_id, program_id, academic_year_id, name, version, total_semesters)
+VALUES (pg_temp.id('plan'), pg_temp.id('college'), pg_temp.id('btech'), pg_temp.id('year'), 'Plan', '1.0', 8);
+INSERT INTO courses (course_id, department_id, name, code, credits)
+SELECT pg_temp.id('course_' || code), pg_temp.id(dept), title, upper(code), 4
+FROM (VALUES ('prog', 'cse', 'Programming'), ('calc', 'maths', 'Calculus'), ('elec', 'cse', 'Robotics')) v(code, dept, title);
+INSERT INTO curriculum_subjects (curriculum_subject_id, institution_id, curriculum_version_id, program_semester_id, course_id, course_type, is_required)
+SELECT pg_temp.id('subject_' || code), pg_temp.id('college'), pg_temp.id('plan'), pg_temp.id('sem1'),
+       pg_temp.id('course_' || code), CASE code WHEN 'elec' THEN 'elective' ELSE 'core' END, code <> 'elec'
+FROM unnest(ARRAY['prog', 'calc', 'elec']) code;
+UPDATE curriculum_versions SET status = 'published' WHERE curriculum_version_id = pg_temp.id('plan');
+INSERT INTO admission_cohorts (admission_cohort_id, institution_id, program_id, curriculum_version_id, academic_year_id, name, code, start_year, end_year)
+SELECT pg_temp.id('batch'), pg_temp.id('college'), pg_temp.id('btech'), pg_temp.id('plan'), pg_temp.id('year'),
+       'CSE batch', 'CSEB', y, y + 4 FROM (SELECT extract(year FROM current_date - 60)::int) v(y);
+INSERT INTO academic_sections (academic_section_id, institution_id, admission_cohort_id, program_semester_id, semester_id, name, code)
+SELECT pg_temp.id('sec_' || s), pg_temp.id('college'), pg_temp.id('batch'), pg_temp.id('sem1'), pg_temp.id('term'),
+       'Section ' || upper(s), upper(s) FROM unnest(ARRAY['a', 'b']) s;
+INSERT INTO academic_offerings (academic_offering_id, institution_id, academic_section_id, curriculum_subject_id)
+SELECT pg_temp.id(s || '_' || code), pg_temp.id('college'), pg_temp.id('sec_' || s), pg_temp.id('subject_' || code)
+FROM (VALUES ('a', 'prog'), ('a', 'calc'), ('a', 'elec'), ('b', 'prog')) v(s, code);
+
+-- People: everyone but the admin and the students is Faculty.
+CREATE TEMP TABLE people ON COMMIT DROP AS
+SELECT n, CASE WHEN n = 'admin' THEN 'admin' WHEN n IN ('asha', 'bala', 'chitra', 'dev', 'esha', 'farid') THEN 'student'
+               ELSE 'faculty' END AS role
+FROM unnest(ARRAY['admin', 'teacher', 'former', 'expired', 'later', 'incharge', 'hodcse', 'hodmaths', 'outsider',
+                  'suspended', 'foreign', 'asha', 'bala', 'chitra', 'dev', 'esha', 'farid']) n;
+INSERT INTO auth.users (id, email, instance_id, aud, role)
+SELECT pg_temp.id(n), n || '@classes.test', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated' FROM people;
+INSERT INTO users (id, auth_user_id, email, first_name, last_name)
+SELECT pg_temp.id(n), pg_temp.id(n), n || '@classes.test', initcap(n), 'Test' FROM people ON CONFLICT (id) DO NOTHING;
+INSERT INTO user_roles (user_id, role_id, scope_type, scope_id, scope_organization_id)
+SELECT pg_temp.id(p.n), r.id, 'institution', pg_temp.id(CASE p.n WHEN 'foreign' THEN 'other' ELSE 'college' END), pg_temp.id('org')
+FROM people p JOIN roles r ON r.name = p.role;
+UPDATE users SET status = 'suspended' WHERE id = pg_temp.id('suspended');
+INSERT INTO department_heads (institution_id, department_id, faculty_user_id, assigned_by)
+SELECT pg_temp.id('college'), pg_temp.id(d), pg_temp.id('hod' || d), pg_temp.id('admin') FROM unnest(ARRAY['cse', 'maths']) d;
+INSERT INTO member_responsibilities (institution_id, faculty_user_id, responsibility, academic_section_id, starts_on, assigned_by)
+VALUES (pg_temp.id('college'), pg_temp.id('incharge'), 'class_in_charge', pg_temp.id('sec_a'), current_date, pg_temp.id('admin'));
+
+-- Programming in Section A: taught now, formerly, until yesterday and from next
+-- week. Calculus still waits for the Head of Mathematics.
+INSERT INTO teaching_assignments (institution_id, academic_offering_id, faculty_user_id, department_id, status,
+    needs_approval, starts_on, planned_end_on, requested_by, ended_by, ended_at)
+SELECT pg_temp.id('college'), pg_temp.id(class), pg_temp.id(who), pg_temp.id(dept), status, status = 'pending',
+       current_date + starts, current_date + ends, pg_temp.id('admin'),
+       CASE status WHEN 'ended' THEN pg_temp.id('admin') END, CASE status WHEN 'ended' THEN now() END
+FROM (VALUES ('teacher', 'a_prog', 'cse', 'active', -10, NULL::int), ('teacher', 'a_calc', 'maths', 'pending', 0, NULL),
+             ('former', 'a_prog', 'cse', 'ended', -20, NULL), ('expired', 'a_prog', 'cse', 'active', -20, -1),
+             ('later', 'a_prog', 'cse', 'active', 7, NULL), ('suspended', 'a_elec', 'cse', 'active', -10, NULL)
+     ) v(who, class, dept, status, starts, ends);
+
+-- Section A: Asha and Bala registered (only Asha chose Robotics), Chitra has not
+-- registered, Dev left before registering, Esha left after. Farid is in Section B.
+INSERT INTO students (student_id, user_id, institution_id, student_number, enrollment_date, register_number,
+    university_roll_number, email, approval_status, is_active)
+SELECT pg_temp.id('student_' || n), pg_temp.id(n), pg_temp.id('college'), 'SN-' || n, current_date, 'REG-' || n,
+       'ROLL-' || n, n || '@classes.test', 'approved', n NOT IN ('dev', 'esha') FROM people WHERE role = 'student';
+INSERT INTO student_semester_registrations (semester_registration_id, institution_id, student_id, academic_section_id, semester_id, status, registered_at)
+SELECT pg_temp.id('reg_' || n), pg_temp.id('college'), pg_temp.id('student_' || n),
+       pg_temp.id(CASE n WHEN 'farid' THEN 'sec_b' ELSE 'sec_a' END), pg_temp.id('term'),
+       CASE WHEN n IN ('chitra', 'dev') THEN 'assigned' ELSE 'registered' END,
+       CASE WHEN n NOT IN ('chitra', 'dev') THEN now() END FROM people WHERE role = 'student';
+INSERT INTO student_offering_enrollments (institution_id, semester_registration_id, academic_offering_id, subject_snapshot)
+SELECT pg_temp.id('college'), pg_temp.id('reg_' || n), pg_temp.id(class), '{}'
+FROM (VALUES ('asha', 'a_prog'), ('asha', 'a_calc'), ('asha', 'a_elec'), ('bala', 'a_prog'), ('bala', 'a_calc'),
+             ('esha', 'a_prog'), ('farid', 'b_prog')) v(n, class);

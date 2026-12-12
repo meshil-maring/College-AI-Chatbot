@@ -1,16 +1,16 @@
-import { useContext, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { queryClient } from '../../../lib/queryClient.ts'
 import { completeMySemester } from '../../../services/academics/semesterRegistration.ts'
 import { AdminApiError } from '../../../services/admin/http.ts'
-import { StudentAccessContext } from '../shared/useStudentResource.ts'
+import { myAttendanceKey } from '../attendance/myAttendanceQueries.ts'
+import { useAccessDenial } from '../shared/useAccessDenial.ts'
 import { studentRegistrationKey, studentRegistrationOptions } from './registrationQueries.ts'
 
 export function useSemesterRegistration(identity: string, institutionId: string, token: string) {
   const query = useQuery(studentRegistrationOptions(identity, institutionId, token), queryClient)
   const alive = useRef(true)
   const locked = useRef(false)
-  const reportDenial = useContext(StudentAccessContext)
   useEffect(() => {
     alive.current = true
     return () => {
@@ -26,7 +26,10 @@ export function useSemesterRegistration(identity: string, institutionId: string,
         return result
       },
       onSuccess: async () => {
-        if (alive.current) await queryClient.invalidateQueries({ queryKey: studentRegistrationKey(identity) })
+        if (!alive.current) return
+        // Attendance is listed by these subjects, so what was read before is not shown again.
+        queryClient.removeQueries({ queryKey: myAttendanceKey(identity) })
+        await queryClient.invalidateQueries({ queryKey: studentRegistrationKey(identity) })
       },
       onError: async (error) => {
         if (alive.current && error instanceof AdminApiError && error.code === 'REGISTRATION_CAPACITY')
@@ -36,13 +39,7 @@ export function useSemesterRegistration(identity: string, institutionId: string,
     queryClient,
   )
   const error = query.error ?? mutation.error
-  useEffect(() => {
-    if (
-      error instanceof AdminApiError &&
-      ['STUDENT_NOT_APPROVED', 'STUDENT_INACTIVE', 'ACCOUNT_INACTIVE'].includes(error.code ?? '')
-    )
-      reportDenial?.(error.code as 'STUDENT_NOT_APPROVED' | 'STUDENT_INACTIVE' | 'ACCOUNT_INACTIVE')
-  }, [error, reportDenial])
+  useAccessDenial(error)
   async function complete(id: string, options: string[]) {
     if (!alive.current || locked.current || query.isFetching || query.isError) return
     locked.current = true

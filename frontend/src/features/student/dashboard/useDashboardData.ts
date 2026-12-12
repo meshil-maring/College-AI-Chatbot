@@ -1,23 +1,23 @@
 /**
  * Server state behind the student dashboard.
  *
- * Reuses the semester-registration and transfer query factories so the
- * dashboard shares one cache entry with the full pages it links to. Each read
+ * Reuses the semester-registration, transfer and attendance query factories so
+ * the dashboard shares one cache entry with the full pages it links to. Each read
  * runs only when the student holds the matching grant; the server still
  * enforces every permission and tenant rule.
  */
 
-import { useContext, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { queryClient } from '../../../lib/queryClient.ts'
-import { AdminApiError } from '../../../services/admin/http.ts'
 import type { StudentSemester } from '../../../types/semesterRegistration.ts'
 import type { TransferRequest } from '../../../types/transfer.ts'
-import { useAuth } from '../../auth/session/AuthProvider.tsx'
 import { isOpenTransfer } from '../../transfers/transferLabels.ts'
+import { attendanceTerms, type AttendanceTerm } from '../attendance/attendanceTerms.ts'
+import { myAttendanceOptions } from '../attendance/myAttendanceQueries.ts'
 import { studentRegistrationOptions } from '../registration/registrationQueries.ts'
+import { useAccessDenial } from '../shared/useAccessDenial.ts'
+import { useStudentSource } from '../shared/useStudentSource.ts'
 import { studentTransfersOptions } from '../transfer/useStudentTransfers.ts'
-import { StudentAccessContext, type StudentAccessDenial } from '../shared/useStudentResource.ts'
 
 export type DashboardStatus = 'unavailable' | 'loading' | 'error' | 'loaded'
 
@@ -27,7 +27,13 @@ export interface DashboardRead<T> {
   readonly retry: () => void
 }
 
-const DENIALS: readonly string[] = ['STUDENT_NOT_APPROVED', 'STUDENT_INACTIVE', 'ACCOUNT_INACTIVE']
+/** The term the dashboard shows: the one running, else the latest with classes. */
+export interface DashboardAttendance {
+  readonly term: AttendanceTerm
+  readonly minimum: number
+}
+
+const SIGNED_OUT = { identity: '', institutionId: '', token: '' }
 
 /** The term running today, otherwise the most recently started one. */
 export function pickCurrentSemester(items: readonly StudentSemester[], now = new Date()): StudentSemester | null {
@@ -61,19 +67,11 @@ function toRead<T>(
   return { status: 'loaded', data, retry }
 }
 
-export function useDashboardData(canReadRegistration: boolean, canReadTransfers: boolean) {
-  const { accessToken, user, role, sessionGeneration } = useAuth()
-  const reportDenial = useContext(StudentAccessContext)
-  const institutionId = user?.institution_id ?? ''
-  const token = accessToken ?? ''
-  const ready = accessToken !== null && institutionId !== '' && role === 'student'
-  const identity = JSON.stringify([
-    sessionGeneration ?? 0,
-    user?.user_id,
-    institutionId,
-    role,
-    [...(user?.effective_permissions ?? [])].sort(),
-  ])
+export function useDashboardData(canReadRegistration: boolean, canReadTransfers: boolean, canReadAttendance: boolean) {
+  const signedIn = useStudentSource()
+  const ready = signedIn !== null
+  const source = signedIn ?? SIGNED_OUT
+  const { identity, institutionId, token } = source
 
   const semesters = useQuery(
     { ...studentRegistrationOptions(identity, institutionId, token), enabled: ready && canReadRegistration },
@@ -83,17 +81,19 @@ export function useDashboardData(canReadRegistration: boolean, canReadTransfers:
     { ...studentTransfersOptions(identity, institutionId, token), enabled: ready && canReadTransfers },
     queryClient,
   )
-
-  const error = semesters.error ?? transfers.error
-  useEffect(() => {
-    if (error instanceof AdminApiError && DENIALS.includes(error.code ?? ''))
-      reportDenial?.(error.code as StudentAccessDenial)
-  }, [error, reportDenial])
+  const attendance = useQuery({ ...myAttendanceOptions(source), enabled: ready && canReadAttendance }, queryClient)
+  useAccessDenial(semesters.error)
+  useAccessDenial(transfers.error)
+  useAccessDenial(attendance.error)
 
   const semester = semesters.data ? pickCurrentSemester(semesters.data.items) : null
   const open: TransferRequest[] = (transfers.data?.requests ?? []).filter((item) => isOpenTransfer(item.status))
+  const [term] = attendanceTerms(attendance.data?.subjects ?? [])
+  const shown: DashboardAttendance | null =
+    attendance.data && term ? { term, minimum: attendance.data.minimum_percent } : null
   return {
     semester: toRead(ready && canReadRegistration, semesters, semester),
     openTransfers: toRead(ready && canReadTransfers, transfers, open),
+    attendance: toRead(ready && canReadAttendance, attendance, shown),
   }
 }

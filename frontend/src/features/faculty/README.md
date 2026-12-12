@@ -57,16 +57,47 @@ token, and a result for another institution is refused. Teaching and transfer wr
 `invalidateMyClasses()`. `tables/` holds the shared table, which turns into labelled
 cards on narrow screens. The server side is `20261212000000`/`20261212010000` migrations.
 
+## Attendance
+
+`attendance/` belongs to a class of My Classes, so everyone who opens the class sees its
+attendance. The database decides on every request what the member may do:
+
+| Member             | May                                                                         |
+| ------------------ | --------------------------------------------------------------------------- |
+| Teacher            | Mark a class of the last 7 days, and correct or remove it in the same days  |
+| Head of Department | Add, correct or remove any class of the term, also after the teacher's days |
+| Class In-Charge    | Read                                                                        |
+
+Every class held is saved with its day and a mark for each student: Present, Absent, Late
+or On duty. Late and On duty count as attended. A second class on one day is saved as the
+next one after the teacher confirms it. A student who joined after that day may be left
+without a mark, and classes before they joined are not counted against them. Below 75% is
+pointed out and blocks nothing. The 7 days, the 75% and "today" come from the server.
+
+| Folder      | Holds                                                                             |
+| ----------- | --------------------------------------------------------------------------------- |
+| `register/` | The class's attendance: classes held, and each student's share                    |
+| `mark/`     | Marking a new class. Marks not saved yet are kept in memory when the page is left |
+| `marked/`   | One class held: its marks, corrections with their history, and removal            |
+| `sheet/`    | The list of students with a choice of marks, and the save bar, shared by both     |
+
+`useAttendanceChange.ts` sends one change at a time, reads the class again afterwards and
+still reports the result when the member has left the page. A change carries the version
+it was made on, so nobody saves over a correction they have not seen. The wording and the
+share shown to students as well live in `features/attendance/`. The server side is the
+`20261212030000`, `20261212040000` and `20261212050000` migrations.
+
 ## Removed workflows
 
 The former teaching assignments, academic responsibilities, student rosters,
-attendance, assessment and package workflows have been removed. Attendance and marks
-are not available yet. The former dashboard and its test were deleted at the owner's
-request on 2026-12-12; the current dashboard is new and reads none of the retired APIs.
-See the [removal record](../../../../docs/retirements/academic-setup/README.md).
+attendance, assessment and package workflows have been removed. The attendance above is
+new and reads none of the retired tables; marks are not available yet. The former dashboard
+and its test were deleted at the owner's request on 2026-12-12; the current dashboard is
+new and reads none of the retired APIs. See the [removal record](../../../../docs/retirements/academic-setup/README.md).
 
 Keep the overview in `dashboard/`, profile UI in `profile/`, class lists in `classes/`,
-shell/routes in `workspace/`, and tests adjacent to the workflow. Keep each folder within 15 maintained files and each code file
+marking and corrections in `attendance/`, shell/routes in `workspace/`, and tests adjacent
+to the workflow. Keep each folder within 15 maintained files and each code file
 within 250 physical lines. `npm run check:structure` enforces both limits and
 rejects active imports into retained legacy source. Preserve server-authoritative
 identity, cancellation, session handling and tenant boundaries when moving code.

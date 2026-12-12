@@ -24,6 +24,12 @@ open: those they teach now, their section as Class In-Charge, and those of a
 department they currently head. SQL re-derives that access on every read and
 reports anything else as not found.
 
+`academics/class_attendance.py` marks, corrects and removes the classes held for one of
+those classes, and reads a student's own attendance. SQL decides who may write and for
+which days (the teacher for 7 days, the department's Head at any time in the term),
+which students need a mark, what counts as attended and what is below 75%. Every
+change is kept with its author, the mark before it, and an audit entry.
+
 Services are grouped by feature. API routers call these modules; repositories
 continue to own database access and schemas continue to own request/response types.
 
@@ -98,8 +104,8 @@ Academic-year/semester deletion and `academic_structure.delete_section` use the
 allowlisted `delete_unused_academic_calendar_record` RPC. Shared deletion error
 translation preserves safe conflict labels. Current years/semesters are protected
 both before the RPC and atomically in SQL; student links block section deletion.
-Attendance, results, academic packages, enrollment and teaching workflows remain
-retired. Chat continues to refuse private academic record requests.
+The former attendance, results, academic packages, enrollment and teaching workflows
+remain retired. Chat continues to refuse private academic record requests.
 
 `academics/academic_structure.py` coordinates the additive workspace entities.
 It reuses exact scoped authorization and safe database-error translation, and

@@ -55,7 +55,7 @@ describe('the faculty dashboard', () => {
     expect(card('Class In-Charge')).toHaveTextContent('Not assigned')
     expect(screen.getByText('Odd Term 2026-27')).toBeInTheDocument()
     expect(await classRows()).toEqual([
-      'Programming (CS101)CSE 2026 · Section A · Semester 138 registered · 2 not registered yet',
+      'Programming (CS101)CSE 2026 · Section A · Semester 138 registered · 2 not registered yetMark attendance',
     ])
     expect(await within(card('Recent notices')).findAllByRole('listitem')).toHaveLength(3)
     expect(screen.queryByText('Four')).not.toBeInTheDocument()
@@ -88,6 +88,10 @@ describe('the faculty dashboard', () => {
     const rows = await classRows()
     expect(rows).toHaveLength(4)
     expect(rows[1]).toContain('Waiting for approval')
+    // Only the class running now can be marked from here.
+    const mark = screen.getAllByRole('link', { name: /^Mark attendance/ })
+    expect(mark.map((link) => link.getAttribute('href'))).toEqual([`/faculty/classes/${OFFERING}/attendance/new`])
+    expect(mark[0]).toHaveAccessibleName('Mark attendance: Programming (CS101), CSE 2026 · Section A · Semester 1')
     expect(screen.queryByRole('link', { name: /^Calculus/ })).not.toBeInTheDocument()
     expect(screen.queryByText(/Old subject/)).not.toBeInTheDocument()
   })

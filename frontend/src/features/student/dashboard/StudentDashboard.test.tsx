@@ -21,10 +21,13 @@ vi.mock('../../../services/students/studentApi.ts', async (importActual) => ({
 }))
 vi.mock('../../../services/academics/semesterRegistration.ts', () => ({ getMySemesters: vi.fn() }))
 vi.mock('../../../services/students/transferApi.ts', () => ({ getMyTransfers: vi.fn() }))
+vi.mock('../../../services/academics/myAttendanceApi.ts')
 
 import { getMyNotices } from '../../../services/students/studentApi.ts'
+import { getMyAttendance } from '../../../services/academics/myAttendanceApi.ts'
 import { getMySemesters } from '../../../services/academics/semesterRegistration.ts'
 import { getMyTransfers } from '../../../services/students/transferApi.ts'
+import { EARLIER, LOW, myAttendance, NOT_HELD, subject, UPCOMING } from '../attendance/__tests__/attendanceFixtures.ts'
 import StudentDashboard from './StudentDashboard.tsx'
 import { pickCurrentSemester, termProgress } from './useDashboardData.ts'
 import type { StudentNavItem } from '../workspace/studentNavigation.ts'
@@ -52,13 +55,19 @@ const request = {
 const ALL_VIEWS: StudentNavItem[] = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'registration', label: 'Semester Registration' },
+  { key: 'attendance', label: 'Attendance' },
   { key: 'transfer-requests', label: 'Transfer Requests' },
   { key: 'notices', label: 'Notices' },
 ]
 
+const ownAttendance = (...subjects: Parameters<typeof myAttendance>[0]) =>
+  myAttendance(subjects, { institution_id: 'inst-1' })
+const region = (name: string) => screen.getByRole('region', { name })
+
 beforeEach(() => {
   vi.resetAllMocks()
   auth.permissions = ['registration.own.read', 'transfers.read']
+  vi.mocked(getMyAttendance).mockResolvedValue(ownAttendance())
   vi.mocked(getMySemesters).mockResolvedValue({ institution_id: 'inst-1', items: [semester] })
   vi.mocked(getMyTransfers).mockResolvedValue({
     institution_id: 'inst-1',
@@ -104,10 +113,8 @@ describe('StudentDashboard', () => {
 
   it('labels widgets without a backend API as coming soon', async () => {
     render(<StudentDashboard navigation={ALL_VIEWS} onNavigate={vi.fn()} />)
-    for (const name of ['Attendance', 'CGPA'])
-      expect(within(screen.getByRole('region', { name })).getByText('Coming soon')).toBeInTheDocument()
-    for (const name of ["Today's Schedule", 'Upcoming Deadlines'])
-      expect(within(screen.getByRole('region', { name })).getByText('Coming soon')).toBeInTheDocument()
+    for (const name of ['CGPA', "Today's Schedule", 'Upcoming Deadlines'])
+      expect(within(region(name)).getByText('Coming soon')).toBeInTheDocument()
     const deadlinesLink = within(screen.getByRole('region', { name: 'Upcoming Deadlines' })).getByRole('button', {
       name: 'View all',
     })
@@ -118,9 +125,8 @@ describe('StudentDashboard', () => {
     })
     expect(scheduleLink).toBeDisabled()
     expect(scheduleLink).toHaveAttribute('title', 'Coming soon')
-    const attendance = screen.getByRole('region', { name: 'Subject Attendance' })
-    expect(await within(attendance).findByText('Machine Learning')).toBeInTheDocument()
-    expect(within(attendance).getByText('Coming soon')).toBeInTheDocument()
+    for (const name of ['Attendance', 'Subject Attendance'])
+      expect(within(region(name)).queryByText('Coming soon')).not.toBeInTheDocument()
   })
 
   it('skips reads the student is not permitted to make', () => {
@@ -128,9 +134,70 @@ describe('StudentDashboard', () => {
     render(<StudentDashboard navigation={[{ key: 'dashboard', label: 'Dashboard' }]} onNavigate={vi.fn()} />)
     expect(screen.getByText('Notices are unavailable for this account.')).toBeInTheDocument()
     expect(screen.getByText('Requests are unavailable for this account.')).toBeInTheDocument()
+    expect(screen.getByText('Attendance is unavailable for this account.')).toBeInTheDocument()
+    expect(region('Attendance')).toHaveTextContent('AttendanceNot available')
+    expect(getMyAttendance).not.toHaveBeenCalled()
     expect(getMySemesters).not.toHaveBeenCalled()
     expect(getMyTransfers).not.toHaveBeenCalled()
     expect(getMyNotices).not.toHaveBeenCalled()
+  })
+})
+
+describe('attendance on the dashboard', () => {
+  const open = (onNavigate = vi.fn()) => render(<StudentDashboard navigation={ALL_VIEWS} onNavigate={onNavigate} />)
+  const subjects = async () =>
+    (await within(region('Subject Attendance')).findAllByRole('listitem')).map((item) => item.textContent)
+
+  it('adds up the running term, says how many subjects are low, and leads to the full page', async () => {
+    vi.mocked(getMyAttendance).mockResolvedValue(
+      ownAttendance(
+        subject('Later', UPCOMING),
+        subject('Maths', LOW),
+        subject('Physics'),
+        subject('Robotics', NOT_HELD),
+        subject('Old', EARLIER),
+      ),
+    )
+    const onNavigate = vi.fn()
+    open(onNavigate)
+    expect(region('Attendance')).toHaveTextContent('AttendanceLoading…')
+    expect(await subjects()).toEqual([
+      'Maths (MAT)50%3 of 6 classes · Below 75%',
+      'Physics (PHY)100%4 of 4 classes',
+      'Robotics (ROB)No classes yet',
+    ])
+    expect(region('Attendance')).toHaveTextContent('Attendance70%7 of 10 classes this termLow in 1 subject')
+    await userEvent.click(within(region('Subject Attendance')).getByRole('button', { name: 'View all' }))
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith('attendance')
+    expect(getMyAttendance).toHaveBeenCalledExactlyOnceWith('test-token', expect.any(AbortSignal))
+  })
+
+  it('names an earlier term when none is running', async () => {
+    vi.mocked(getMyAttendance).mockResolvedValue(ownAttendance(subject('Later', UPCOMING), subject('Old', EARLIER)))
+    open()
+    expect(await subjects()).toHaveLength(1)
+    expect(region('Attendance')).toHaveTextContent('100%4 of 4 classes in Semester 2 · Even Term 2025-26')
+  })
+
+  it('shows no number before a class was marked', async () => {
+    vi.mocked(getMyAttendance).mockResolvedValue(ownAttendance(subject('Maths', NOT_HELD)))
+    open()
+    expect(await subjects()).toEqual(['Maths (MAT)No classes yet'])
+    expect(region('Attendance')).toHaveTextContent('AttendanceNo classes marked yet')
+    expect(region('Attendance')).not.toHaveTextContent('%')
+  })
+
+  it('keeps the rest of the dashboard when attendance cannot be read', async () => {
+    vi.mocked(getMyAttendance).mockRejectedValueOnce(new Error('offline'))
+    open()
+    expect(await within(region('Subject Attendance')).findByRole('alert')).toHaveTextContent(
+      'Unable to load your attendance.',
+    )
+    expect(region('Attendance')).toHaveTextContent('AttendanceUnable to load')
+    expect(screen.getByText('B.Tech (CSE)')).toBeInTheDocument()
+    vi.mocked(getMyAttendance).mockResolvedValue(ownAttendance(subject('Maths')))
+    await userEvent.click(within(region('Subject Attendance')).getByRole('button', { name: 'Try again' }))
+    expect(await subjects()).toEqual(['Maths (MAT)100%4 of 4 classes'])
   })
 })
 

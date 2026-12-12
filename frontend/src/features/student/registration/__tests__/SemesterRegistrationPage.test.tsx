@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { queryClient } from '../../../../lib/queryClient.ts'
 import * as api from '../../../../services/academics/semesterRegistration.ts'
+import { getMyAttendance } from '../../../../services/academics/myAttendanceApi.ts'
+import AttendancePage from '../../attendance/AttendancePage.tsx'
 import SemesterRegistrationPage from '../SemesterRegistrationPage.tsx'
 import { semesterFixture } from './registrationFixture.ts'
 
@@ -17,6 +19,7 @@ const auth = vi.hoisted(() => ({
 }))
 vi.mock('../../../auth/session/AuthProvider.tsx', () => ({ useAuth: () => auth }))
 vi.mock('../../../../services/academics/semesterRegistration.ts')
+vi.mock('../../../../services/academics/myAttendanceApi.ts')
 
 beforeEach(() => {
   queryClient.clear()
@@ -60,6 +63,31 @@ it('discards old choices and ignores a late completion after identity replacemen
   expect(screen.queryByText('Registration complete')).not.toBeInTheDocument()
   expect(screen.queryByRole('radio')).not.toBeInTheDocument()
   expect(api.getMySemesters).toHaveBeenCalledTimes(2)
+})
+
+it('has attendance read again after registering, so the new subjects are listed', async () => {
+  vi.mocked(getMyAttendance).mockResolvedValue({
+    institution_id: 'tenant-1',
+    teacher_days: 7,
+    minimum_percent: 75,
+    subjects: [],
+  })
+  vi.mocked(api.completeMySemester).mockResolvedValue({ ...semesterFixture(), status: 'registered' })
+  const openAttendance = async () => {
+    const page = render(<AttendancePage />)
+    await screen.findByText(/You have no subjects yet/)
+    page.unmount()
+  }
+  await openAttendance()
+  await openAttendance()
+  expect(getMyAttendance).toHaveBeenCalledOnce()
+  const registration = render(<SemesterRegistrationPage />)
+  fireEvent.click(await screen.findByRole('radio', { name: /Option 2/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Register selected subjects' }))
+  await waitFor(() => expect(api.getMySemesters).toHaveBeenCalledTimes(2))
+  registration.unmount()
+  await openAttendance()
+  await waitFor(() => expect(getMyAttendance).toHaveBeenCalledTimes(2))
 })
 
 it('rejects a response from another institution', async () => {

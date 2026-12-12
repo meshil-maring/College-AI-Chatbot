@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import StudentShell from '../workspace/StudentShell.tsx'
 import { mockAllLoaded } from '../__tests__/studentTestFixtures.ts'
 
-it('moves active state using keyboard navigation without duplicate or academic entries', async () => {
+it('moves active state using keyboard navigation without duplicate entries', async () => {
   mockAllLoaded()
   render(<StudentShell />)
   const navigation = await screen.findByRole('navigation', { name: 'Student navigation' })
@@ -25,6 +25,7 @@ it('moves active state using keyboard navigation without duplicate or academic e
     'Dashboard',
     'Profile',
     'Semester Registration',
+    'Attendance',
     'Transfer Requests',
     'Notifications',
     'Notices',

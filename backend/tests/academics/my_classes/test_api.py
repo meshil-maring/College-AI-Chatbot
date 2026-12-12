@@ -26,7 +26,8 @@ def test_routes_are_mounted_for_the_application():
     app = FastAPI()
     register_feature_routes(app)
     paths = app.openapi()["paths"]
-    mine = {path: set(methods) for path, methods in paths.items() if path.startswith("/api/v1/my-classes")}
+    mine = {path: set(methods) for path, methods in paths.items()
+            if path.startswith("/api/v1/my-classes") and "/attendance" not in path}
     assert mine == {
         "/api/v1/my-classes": {"get"},
         "/api/v1/my-classes/{offering_id}": {"get"},

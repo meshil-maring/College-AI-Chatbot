@@ -81,3 +81,10 @@ Fifteen inactive source paths and thirteen historical workflow test files are
 explicitly excluded from the production build/test run. The structure validator
 still checks their maintenance limits and rejects active imports into them.
 The account approval wrapper and its current tests remain active.
+
+## Later additions
+
+Teaching assignments and, on 2026-12-12, class attendance came back as new features with
+new tables, functions and screens. They read nothing from the removed tables, and the
+retired endpoints, addresses and permission codes stay retired. See the
+[faculty guide](../../../frontend/src/features/faculty/README.md#attendance).

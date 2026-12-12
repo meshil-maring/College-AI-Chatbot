@@ -8,12 +8,10 @@ into the department they currently head.
 
 from app.core.errors import AppError
 from app.core.permissions import permission_matches
-from app.core.security.scoped_permissions import permissions_for_scope
 from app.db.supabase import get_admin_client
 from app.repositories.academics import student_transfers as repository
-from app.services.academics.authorization import scope, validated_scope_permissions
+from app.services.academics.authorization import own_student_scope, scope, validated_scope_permissions
 from app.services.academics.database_errors import translate_database_error
-from app.services.students import student_context
 
 
 TRANSFER_ERRORS = {
@@ -78,14 +76,8 @@ def _forbidden():
 
 
 def _student(user, permission):
-    context = student_context.get_student_context(user)
-    student_context.assert_student_context_tenant(user, context)
-    permissions = permissions_for_scope(
-        user, "institution", context["institution_id"], allowed_roles={"student"}
-    )
-    if not permission_matches(permissions, permission):
-        raise _forbidden()
-    return get_admin_client(), str(context["institution_id"])
+    tenant = own_student_scope(user, permission)
+    return get_admin_client(), tenant
 
 
 def _reviewer(user):

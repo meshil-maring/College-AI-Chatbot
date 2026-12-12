@@ -133,7 +133,7 @@ programs are degrees. Link a course to its program before creating an offering
 for a year and semester. A section belongs to one offering, with optional capacity.
 Form definitions and ancestry-filtered choices live in `academic-setup/forms/`.
 Parent references and section codes are immutable; active children prevent
-parent deactivation. Attendance, results and teaching workflows remain removed.
+parent deactivation. Results remain removed, and administrators have no attendance screen.
 Departments, programs, calendar years/semesters and cohort-owned class sections
 expose a confirmed Delete action for unused records. Academic Setup's shared
 `deletion/` owns the dialog, eligibility model, styles and guarded mutations.

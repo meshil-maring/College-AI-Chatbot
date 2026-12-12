@@ -9,7 +9,7 @@ import RecordTable, { CELL_CLASS, ONE_LINE_CELL_CLASS } from './RecordTable.tsx'
 const COLUMNS = ['Name', 'Register number', 'University roll number', 'Email', 'Status'] as const
 const LEFT_LABEL = { inactive: 'Inactive', graduated: 'Graduated', withdrawn: 'Withdrawn' } as const
 
-function StudentStatus({ student }: { student: ClassStudent }) {
+export function StudentStatus({ student }: { student: Pick<ClassStudent, 'student_status' | 'is_registered'> }) {
   if (student.student_status !== 'active') return <Badge tone="neutral">{LEFT_LABEL[student.student_status]}</Badge>
   return student.is_registered ? (
     <Badge tone="success">Registered</Badge>

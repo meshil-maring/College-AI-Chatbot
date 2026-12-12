@@ -2,9 +2,12 @@
 
 import { FileText, GraduationCap, Layers, Percent, type LucideIcon } from 'lucide-react'
 import type { StudentSemester } from '../../../types/semesterRegistration.ts'
+import { Badge } from '../../admin/staff-faculty/StaffFacultyUI.tsx'
+import { attendancePercent, attendedLabel } from '../../attendance/attendanceLabels.ts'
 import StatCard from '../../workspace/dashboard/StatCard.tsx'
+import { termCount } from '../attendance/attendanceTerms.ts'
 import { ComingSoonBadge } from './DashboardStates.tsx'
-import { termProgress, type DashboardRead } from './useDashboardData.ts'
+import { termProgress, type DashboardAttendance, type DashboardRead } from './useDashboardData.ts'
 
 function Placeholder({ read, unavailable }: { read: DashboardRead<unknown>; unavailable: string }) {
   const text = read.status === 'loading' ? 'Loading…' : read.status === 'error' ? 'Unable to load' : unavailable
@@ -62,6 +65,37 @@ function SemesterCard({ semester }: { semester: DashboardRead<StudentSemester | 
   )
 }
 
+/** The share of all classes held in the term, and how many subjects are low. */
+function AttendanceCard({ attendance }: { attendance: DashboardRead<DashboardAttendance | null> }) {
+  const { data } = attendance
+  const count = data && termCount(data.term)
+  const low = data?.term.subjects.filter((subject) => subject.is_low).length
+  return (
+    <StatCard icon={Percent} label="Attendance">
+      {data && count?.held_count ? (
+        <>
+          <p className="text-card font-bold tabular-nums text-content">{attendancePercent(count)}%</p>
+          <p className="text-sm break-words text-muted">
+            {attendedLabel(count)} {data.term.period === 'current' ? 'this term' : `in ${data.term.title}`}
+          </p>
+          {low ? (
+            <p className="mt-1">
+              <Badge tone="warning">
+                Low in {low} {low === 1 ? 'subject' : 'subjects'}
+              </Badge>
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <Placeholder
+          read={attendance}
+          unavailable={attendance.status === 'unavailable' ? 'Not available' : 'No classes marked yet'}
+        />
+      )}
+    </StatCard>
+  )
+}
+
 function ComingSoonCard({ icon, label }: { icon: LucideIcon; label: string }) {
   return (
     <StatCard icon={icon} label={label}>
@@ -75,12 +109,18 @@ function ComingSoonCard({ icon, label }: { icon: LucideIcon; label: string }) {
   )
 }
 
-export default function DashboardStats({ semester }: { semester: DashboardRead<StudentSemester | null> }) {
+export default function DashboardStats({
+  semester,
+  attendance,
+}: {
+  semester: DashboardRead<StudentSemester | null>
+  attendance: DashboardRead<DashboardAttendance | null>
+}) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <ProgramCard semester={semester} />
       <SemesterCard semester={semester} />
-      <ComingSoonCard icon={Percent} label="Attendance" />
+      <AttendanceCard attendance={attendance} />
       <ComingSoonCard icon={FileText} label="CGPA" />
     </div>
   )

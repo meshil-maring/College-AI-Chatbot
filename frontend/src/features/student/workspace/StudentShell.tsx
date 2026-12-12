@@ -6,6 +6,7 @@ import {
   Bell,
   BookOpen,
   Bot,
+  CalendarCheck,
   ClipboardList,
   Inbox,
   LayoutDashboard,
@@ -21,6 +22,7 @@ import StudentDashboard from '../dashboard/StudentDashboard.tsx'
 import { NoticesPage } from '../notices/NoticesPage.tsx'
 import { ResourcesPage } from '../resources/ResourcesPage.tsx'
 import { ProfilePage } from '../profile/ProfilePage.tsx'
+import AttendancePage from '../attendance/AttendancePage.tsx'
 import SemesterRegistrationPage from '../registration/SemesterRegistrationPage.tsx'
 import TransferRequestsPage from '../transfer/TransferRequestsPage.tsx'
 import NotificationsPage from '../notifications/NotificationsPage.tsx'
@@ -32,6 +34,7 @@ const icons: Record<StudentView, LucideIcon> = {
   dashboard: LayoutDashboard,
   profile: UserCircle,
   registration: ClipboardList,
+  attendance: CalendarCheck,
   notices: Bell,
   resources: BookOpen,
   assistant: Bot,
@@ -160,6 +163,7 @@ export default function StudentShell() {
             {view === 'resources' && <ResourcesPage />}
             {view === 'profile' && <ProfilePage profile={profile} />}
             {view === 'registration' && <SemesterRegistrationPage />}
+            {view === 'attendance' && <AttendancePage />}
             {view === 'transfer-requests' && <TransferRequestsPage />}
             {view === 'notifications' && <NotificationsPage onOpenTransfers={() => setView('transfer-requests')} />}
             {view === 'assistant' && (

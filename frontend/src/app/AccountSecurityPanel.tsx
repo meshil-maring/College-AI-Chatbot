@@ -7,7 +7,8 @@ export function AccountSecurityPanel() {
   const { logoutAll } = useAuth()
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-32px)]">
+    // A page with its own save bar needs this corner: the button would cover "Save".
+    <div className="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-32px)] [body:has([data-save-bar])_&]:hidden">
       {open ? (
         // A solid, height-capped card so the form stays readable and scrollable on short screens.
         <div

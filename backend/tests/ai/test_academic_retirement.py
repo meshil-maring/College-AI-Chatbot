@@ -1,4 +1,4 @@
-"""Retired academic readers cannot be reached through authenticated chat."""
+"""Personal academic records are never read through chat; the answer says where to look."""
 
 from unittest.mock import Mock
 from uuid import uuid4
@@ -44,7 +44,8 @@ def test_personal_academic_queries_never_call_retrieval_or_generation(
         user_id,
         current_user={"user_id": str(user_id), "roles": ["student"]},
     )
-    assert "Academic record services have been removed" in response.answer
+    assert "I can’t access that personal record" in response.answer
+    assert "their own attendance on the Attendance page" in response.answer
     assert save.call_count == 2
     retrieve.assert_not_called()
     generate.assert_not_called()

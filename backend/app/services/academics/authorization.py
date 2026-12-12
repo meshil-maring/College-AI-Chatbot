@@ -1,9 +1,21 @@
-"""Shared exact institution-admin scope and active organization checks."""
+"""Shared exact institution-admin and student scope, and active organization checks."""
 
 from app.core.errors import AppError
 from app.core.permissions import permission_matches
 from app.core.security.scoped_permissions import permissions_for_scope
 from app.repositories.academics import academic_setup as repository
+from app.services.students import student_context
+
+
+def own_student_scope(user, permission):
+    """The institution of an approved student whose own grant holds the permission."""
+    context = student_context.get_student_context(user)
+    student_context.assert_student_context_tenant(user, context)
+    tenant = str(context["institution_id"])
+    permissions = permissions_for_scope(user, "institution", tenant, allowed_roles={"student"})
+    if not permission_matches(permissions, permission):
+        raise AppError("You do not have permission to perform this action", 403, "FORBIDDEN")
+    return tenant
 
 
 def scope(user):

@@ -28,11 +28,12 @@ It includes TypeScript recipes and an adoption checklist for new and migrated pa
 | `src/features/learning-resources/`         | Shared admin/faculty/staff library, audience/upload drafts and admin review |
 | `src/features/transfers/`                  | Shared transfer labels/summary and the admin + HOD transfer review queue    |
 | `src/features/teaching/`                   | Shared admin + HOD teaching assignments and cross-department approvals      |
+| `src/features/attendance/`                 | Attendance wording, marks and share shown to both faculty and students      |
 | `src/features/auth/`                       | Session, sign-in, password, registration and server-grant helpers           |
 | `src/features/admin/`                      | Institution account administration, approvals and knowledge management      |
 | `src/features/staff/`                      | Staff identity, student account approvals and chat                          |
-| `src/features/faculty/`                    | Faculty dashboard, employee profile, My Classes, notices and chat           |
-| `src/features/student/`                    | Identity/approval gate, dashboard, notices, resources and chat              |
+| `src/features/faculty/`                    | Faculty dashboard, profile, My Classes with attendance, notices and chat    |
+| `src/features/student/`                    | Identity/approval gate, dashboard, own attendance, notices, resources, chat |
 | `src/features/students/`                   | Shared account-approval UI and retained inactive roster source              |
 | `src/features/superAdmin/`                 | Institution and administrator lifecycle                                     |
 | `src/features/publicChat/`                 | Institution public chat and history storage                                 |
@@ -145,8 +146,9 @@ degree programs, academic years, dated semesters, courses, program-course links,
 course offerings and sections. Transport lives in `services/admin/academics.ts`
 and contracts in `types/academicSetup.ts`. Form controls and relationship choices
 live in `academic-setup/forms/`. Sections belong to one course offering.
-Attendance, results and teaching workflows remain out of scope. Student semester
-enrollment uses the separate additive registration workflow described above.
+Results remain out of scope. Teaching lives in `features/teaching/`, and attendance is
+kept per academic offering by the faculty and student workspaces, not here. Student
+semester enrollment uses the separate additive registration workflow described above.
 The owner asked to keep a specific set of old roster/import/navigation/dashboard
 files as source. They remain at their original paths, disconnected from all
 active shells. Some import retired dependencies and are not runnable workflows.

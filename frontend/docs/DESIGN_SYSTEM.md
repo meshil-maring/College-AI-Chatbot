@@ -176,6 +176,7 @@ through an accessible detail view. Allow control and row heights to grow with te
 | Card                  | Surface fill, decorative border, large radius, 16px padding, 12px internal gap          |
 | Table                 | 48px minimum header/row height, 12px vertical / 16px horizontal cell padding            |
 | Drawer                | 400px width capped at viewport, 20px padding, scrollable body, pinned action footer     |
+| Save bar              | Sticky below a long list, raised surface: progress and problem beside the save button   |
 | Confirmation dialog   | 448px maximum width, 24px padding, explicit action and cancel labels                    |
 
 Use 44px minimum control targets on mobile and coarse pointers. Keep inputs at
@@ -207,6 +208,11 @@ Distinguish user/assistant messages with written speaker labels and alignment;
 use raised neutral and surface fills respectively. Keep sources beside the answer,
 allow long content to wrap and keep the composer reachable above the keyboard.
 
+A save bar ([`SaveBar.tsx`](../src/features/faculty/attendance/sheet/SaveBar.tsx)) carries
+`data-save-bar`, which hides the floating Account security button on that page so that
+nothing covers the save button. Fields above it use `CLEAR_OF_BARS`, so a field that takes
+focus scrolls clear of the bar and of the sticky header.
+
 ## 7. States, icons, motion and accessibility
 
 Loading uses layout-shaped skeletons and a readable busy label. Empty states explain
@@ -233,7 +239,7 @@ Use Lucide icons consistently: 16px inline, 20px navigation, 24px card headings,
 with stroke width 2. Decorative icons are hidden from assistive technology.
 Use 150ms ease-out for color/opacity changes and 200ms for drawer movement.
 Honor `prefers-reduced-motion` by removing movement and pulsing animation.
-Layer order: content 0, sticky headers 20, sidebar 30, menus 40, mobile scrim 50,
+Layer order: content 0, save bar 10, sticky headers 20, sidebar 30, menus 40, mobile scrim 50,
 mobile sidebar 60. Modal dialogs use the browser top layer with their own backdrop.
 
 Use a 2px accent focus outline with 3px offset. When the surrounding surface is yellow,

@@ -5,16 +5,18 @@ import { verified, type FacultySource } from '../shared/facultySource.ts'
 
 const REFUSAL = 'Your classes are unavailable for this institution.'
 
+/** The start of every key under My Classes, attendance included. */
+export const myClassesKey = ['faculty', 'my-classes'] as const
+
 const keys = {
-  all: ['faculty', 'my-classes'] as const,
-  list: (scope: string) => [...keys.all, scope, 'list'] as const,
-  subject: (scope: string, offeringId: string) => [...keys.all, scope, 'class', offeringId] as const,
-  section: (scope: string, sectionId: string) => [...keys.all, scope, 'section', sectionId] as const,
+  list: (scope: string) => [...myClassesKey, scope, 'list'] as const,
+  subject: (scope: string, offeringId: string) => [...myClassesKey, scope, 'class', offeringId] as const,
+  section: (scope: string, sectionId: string) => [...myClassesKey, scope, 'section', sectionId] as const,
 }
 
 /** Refresh My Classes after teaching or a student's section changes elsewhere. */
 export function invalidateMyClasses(): Promise<void> {
-  return queryClient.invalidateQueries({ queryKey: keys.all })
+  return queryClient.invalidateQueries({ queryKey: myClassesKey })
 }
 
 export function myClassesOptions(source: FacultySource) {

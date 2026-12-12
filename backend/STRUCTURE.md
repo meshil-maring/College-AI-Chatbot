@@ -61,7 +61,7 @@ all four layers identical.
 
 | Feature | Owns |
 | --- | --- |
-| `academics` | Academic Setup foundations, dated terms, subjects, legacy mappings, versioned curricula, program progression, admission cohorts, sections and offerings |
+| `academics` | Academic Setup foundations, dated terms, subjects, legacy mappings, versioned curricula, program progression, admission cohorts, sections and offerings; semester registration, transfers, teaching, My Classes and class attendance |
 | `admin` | Administrative workflows, dashboard and knowledge management |
 | `ai` | Chat, conversations, generation and privacy safeguards |
 | `auth` | Authentication, account registration, sessions and access policy services |
@@ -95,8 +95,9 @@ adds unused academic-year, dated-semester and cohort-owned class-section deletio
 Current periods and every FK dependency prevent removal, including student
 assignments/registrations. Existing offering-owned legacy sections stay separate.
 Descendant tenants derive from parent relationships, with server-owned institution
-context added to API records. Attendance, results, teaching workflows and the
-retired academic packages remain outside this implementation. Earlier setup tables
+context added to API records. Results and the retired academic packages remain
+outside this implementation. Teaching and [class attendance](app/services/README.md)
+are newer features with tables of their own. Earlier setup tables
 are preserved privately by the [forward migration](../supabase/migration_sources/academic_export/README.md).
 
 The additive [workspace migration](../supabase/migration_sources/academic_workspace/README.md)

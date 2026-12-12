@@ -3,21 +3,24 @@
 Faculty uses the browser History API. Direct links, refresh and Back/Forward
 resolve the same view after the faculty identity has been restored.
 
-| URL                                      | Page                                                           |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| `/faculty`, `/faculty/dashboard`         | Dashboard: classes, notices and, for a Head, waiting requests  |
-| `/faculty/profile`                       | Employee profile with current responsibilities (read-only)     |
-| `/faculty/classes`                       | My Classes: classes taught and sections looked after           |
-| `/faculty/classes/{offering ID}`         | One subject class with its students                            |
-| `/faculty/classes/sections/{section ID}` | One section with its subjects and students (In-Charge and HOD) |
-| `/faculty/notices`                       | Published notices of the institution                           |
-| `/faculty/resources`                     | Shared Learning Resources library and submissions              |
-| `/faculty/transfers`                     | Transfer approvals (current Heads of Department)               |
-| `/faculty/transfers/new`                 | Direct transfer (current Heads of Department)                  |
-| `/faculty/teaching`                      | Teaching assignments (current Heads of Department)             |
-| `/faculty/assistant`                     | AI Assistant                                                   |
+| URL                                                    | Page                                                            |
+| ------------------------------------------------------ | --------------------------------------------------------------- |
+| `/faculty`, `/faculty/dashboard`                       | Dashboard: classes, notices and, for a Head, waiting requests   |
+| `/faculty/profile`                                     | Employee profile with current responsibilities (read-only)      |
+| `/faculty/classes`                                     | My Classes: classes taught and sections looked after            |
+| `/faculty/classes/{offering ID}`                       | One subject class with its students                             |
+| `/faculty/classes/{offering ID}/attendance`            | Attendance of that class: classes held and each student's share |
+| `/faculty/classes/{offering ID}/attendance/new`        | Mark attendance for a class just held                           |
+| `/faculty/classes/{offering ID}/attendance/{class ID}` | One class held, to read, correct or remove                      |
+| `/faculty/classes/sections/{section ID}`               | One section with its subjects and students (In-Charge and HOD)  |
+| `/faculty/notices`                                     | Published notices of the institution                            |
+| `/faculty/resources`                                   | Shared Learning Resources library and submissions               |
+| `/faculty/transfers`                                   | Transfer approvals (current Heads of Department)                |
+| `/faculty/transfers/new`                               | Direct transfer (current Heads of Department)                   |
+| `/faculty/teaching`                                    | Teaching assignments (current Heads of Department)              |
+| `/faculty/assistant`                                   | AI Assistant                                                    |
 
-The two class addresses accept only a UUID; anything else is not found. The server
+The IDs in class addresses accept only a UUID; anything else is not found. The server
 decides whether the signed-in member may open the class, and answers "not found"
 for a class that is not theirs.
 
@@ -27,7 +30,8 @@ the first page they do have, normally the dashboard.
 Removed faculty routes for assignments, rosters, attendance, results, departments
 and subject packages are no longer recognized by the application route parser. They
 do not mount an academic screen or call its former endpoints. My Classes is a new
-page over the academic structure, not the retired classes screen.
+page over the academic structure, not the retired classes screen, and attendance is
+part of it: `/faculty/attendance` itself stays unrecognized.
 
 Administrator navigation uses validated URL query parameters and starts on Profile
 when no destination is supplied. Browser Back/Forward and refresh retain the
@@ -35,7 +39,7 @@ selected view. Staff navigation continues to use local view state.
 Administrator views are Profile, Academic Setup, Staff and Faculty Management, Student registration and approvals,
 Notices, Learning Resources, FAQs and AI Assistant. Old `view=permissions` links open its Staff permissions page. Staff views are Profile,
 Student Approvals, Learning Resources and AI Assistant. Student views are Dashboard (the default),
-Profile, Notices, Learning Resources, Semester Registration, Transfer Requests,
+Profile, Notices, Learning Resources, Semester Registration, Attendance, Transfer Requests,
 Notifications and AI Assistant after account approval. Server permissions filter
 navigation, and backend endpoints enforce authorization and tenant isolation.
 Admin, faculty and staff mount the same resource page; exact grants control

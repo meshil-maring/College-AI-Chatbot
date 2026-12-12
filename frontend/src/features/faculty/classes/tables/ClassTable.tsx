@@ -4,7 +4,7 @@ import { formatDay } from '../../../teaching/teachingLabels.ts'
 import WorkspaceLink from '../../../workspace/WorkspaceLink.tsx'
 import { SectionCell, StudentCountCell, TermCell } from './ClassCells.tsx'
 import { peopleList, sectionTitle } from '../classLabels.ts'
-import { subjectClassPath } from '../classRoutes.ts'
+import { classAttendancePath, subjectClassPath } from '../classRoutes.ts'
 import RecordTable, { CELL_CLASS, ONE_LINE_CELL_CLASS } from './RecordTable.tsx'
 
 /** Why a class the member is assigned to does not open yet, or until when they teach it. */
@@ -61,13 +61,22 @@ export default function ClassTable({
             {'can_open' in item && !item.can_open ? (
               <span className="text-xs text-muted">Not open to you yet</span>
             ) : (
-              <WorkspaceLink
-                href={subjectClassPath(item.academic_offering_id)}
-                label={`View students of ${item.subject_name}, ${sectionTitle(item)}`}
-                className={BUTTON_CLASS}
-              >
-                View students
-              </WorkspaceLink>
+              <div className="flex flex-wrap gap-2">
+                <WorkspaceLink
+                  href={subjectClassPath(item.academic_offering_id)}
+                  label={`View students of ${item.subject_name}, ${sectionTitle(item)}`}
+                  className={BUTTON_CLASS}
+                >
+                  View students
+                </WorkspaceLink>
+                <WorkspaceLink
+                  href={classAttendancePath(item.academic_offering_id)}
+                  label={`Attendance of ${item.subject_name}, ${sectionTitle(item)}`}
+                  className={BUTTON_CLASS}
+                >
+                  Attendance
+                </WorkspaceLink>
+              </div>
             )}
           </td>
         </tr>

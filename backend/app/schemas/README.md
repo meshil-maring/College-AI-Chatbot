@@ -6,13 +6,17 @@ Follow the shared [backend structure rules](../../STRUCTURE.md).
 administrator assignments and student selections. Student completion accepts
 only option IDs; client-supplied identity and individual subject lists are rejected.
 
+`academics/class_attendance.py` defines the marks of a new class (day, which class of
+that day, one mark for each student) and corrections, which name the version they were
+made on and only the marks that change.
+
 Pydantic request, response and domain models are grouped by feature, matching
 the API and service layout. Model definitions, validators, field names, defaults
 and serialization rules stay in their existing modules.
 
 | Package | Schema modules |
 | --- | --- |
-| `academics/` | `academic_setup.py`: existing contracts; `academic_structure.py`: strict create/update contracts for program semesters, curricula, cohorts, academic sections and offerings; `teaching_assignments.py`: assign and decision bodies |
+| `academics/` | `academic_setup.py`: existing contracts; `academic_structure.py`: strict create/update contracts for program semesters, curricula, cohorts, academic sections and offerings; `teaching_assignments.py`: assign and decision bodies; `class_attendance.py`: marks of a class and corrections |
 | `admin/` | `admin.py`, `admin_dashboard.py`, `admin_memberships.py`, `member_invitations.py`, `member_profiles.py` (employee profile and account history contracts), `member_responsibilities.py`, `institution_admins.py` |
 | `ai/` | `chat.py`, `chat_turns.py`, `chat_response.py`, `citation.py`, `conversation.py`, `generation.py`, `session.py` |
 | `auth/` | `auth.py`, `student_auth.py`, `users.py`, `phase81.py` (scoped permission requests) |

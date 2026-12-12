@@ -5,6 +5,7 @@ import pytest
 
 from app.core.errors import AppError
 from app.services.academics import semester_registration as service
+from app.services.students import student_context
 from ..support import TENANT, principal
 
 
@@ -41,8 +42,8 @@ def test_completion_derives_actor_and_tenant_from_approved_identity():
     context = {"student_id": str(uuid4()), "institution_id": TENANT}
     client = MagicMock()
     with (
-        patch.object(service.student_context, "get_student_context", return_value=context),
-        patch.object(service.student_context, "assert_student_context_tenant") as guard,
+        patch.object(student_context, "get_student_context", return_value=context),
+        patch.object(student_context, "assert_student_context_tenant") as guard,
         patch.object(service, "get_admin_client", return_value=client),
         patch.object(service.repository, "complete", return_value={"status": "registered"}) as writer,
     ):
@@ -54,8 +55,8 @@ def test_completion_derives_actor_and_tenant_from_approved_identity():
 def test_read_only_student_cannot_register():
     user = student_user(["registration.own.read"])
     with (
-        patch.object(service.student_context, "get_student_context", return_value={"institution_id": TENANT}),
-        patch.object(service.student_context, "assert_student_context_tenant"),
+        patch.object(student_context, "get_student_context", return_value={"institution_id": TENANT}),
+        patch.object(student_context, "assert_student_context_tenant"),
         patch.object(service.repository, "complete") as writer,
     ):
         with pytest.raises(AppError):

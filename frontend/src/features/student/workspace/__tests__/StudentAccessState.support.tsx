@@ -63,6 +63,10 @@ beforeEach(() => {
       if (input.includes('/resources?')) return Promise.resolve(json(RESOURCES))
       if (input.endsWith('/semester-registrations'))
         return Promise.resolve(json({ institution_id: institutionId, items: [] }))
+      if (input.endsWith('/my-attendance'))
+        return Promise.resolve(
+          json({ institution_id: institutionId, teacher_days: 7, minimum_percent: 75, subjects: [] }),
+        )
       if (input.endsWith('/transfer-requests'))
         return Promise.resolve(json({ institution_id: institutionId, current: null, options: [], requests: [] }))
       if (input.endsWith('/auth/logout')) return Promise.resolve(json({ message: 'Signed out' }))
@@ -79,7 +83,8 @@ afterEach(() => {
 })
 
 export function academicCalls() {
-  const academicPath = /\/(attendance|results|test-results|notices|resources|semester-registrations|transfer-requests)/
+  const academicPath =
+    /\/(my-attendance|attendance|results|test-results|notices|resources|semester-registrations|transfer-requests)/
   return vi.mocked(fetch).mock.calls.filter(([url]) => academicPath.test(String(url)))
 }
 

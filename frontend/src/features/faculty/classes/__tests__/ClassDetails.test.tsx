@@ -79,6 +79,20 @@ describe('One subject class', () => {
     expect(window.location.pathname).toBe(`/faculty/classes/sections/${SECTION}`)
   })
 
+  it.each([
+    ['its teacher', {}, ['View attendance', 'Mark attendance']],
+    ['its teacher after the term', { period: 'earlier' as const }, ['View attendance']],
+    ['a Class In-Charge', { is_teacher: false, is_in_charge: true }, ['View attendance']],
+  ])('leads %s to the attendance', async (_who, changes, expected) => {
+    vi.mocked(api.getSubjectClass).mockResolvedValue(classDetails(changes))
+    render(<ClassPage source={SOURCE} offeringId={OFFERING} />)
+    expect(await screen.findByText('Asha Rao')).toBeInTheDocument()
+    const links = screen.getAllByRole('link', { name: /attendance/ })
+    expect(links.map((link) => link.textContent)).toEqual(expected)
+    const path = `/faculty/classes/${OFFERING}/attendance`
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([path, `${path}/new`].slice(0, expected.length))
+  })
+
   it('hides the class when it is refused, with a way back and no retry', async () => {
     vi.mocked(api.getSubjectClass).mockRejectedValue(new AdminApiError(404, NOT_FOUND, undefined, 'CLASS_NOT_FOUND'))
     render(<ClassPage source={SOURCE} offeringId={OFFERING} />)

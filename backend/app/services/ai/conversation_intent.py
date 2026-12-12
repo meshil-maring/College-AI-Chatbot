@@ -182,8 +182,9 @@ def direct_route_response(intent: ConversationIntent) -> str | None:
         )
     if intent == ConversationIntent.PERSONAL_DATA:
         return (
-            "I can’t access that personal record through this chat. Please use "
-            "your account profile for identity details. Academic record services have been removed."
+            "I can’t access that personal record through this chat. Your account profile shows "
+            "your identity details, and students can see their own attendance on the Attendance "
+            "page after signing in. Exam results are not available here yet."
         )
     return None
 

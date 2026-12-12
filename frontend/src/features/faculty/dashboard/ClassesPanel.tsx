@@ -10,7 +10,7 @@ import { DashboardPanel, ViewAllButton } from '../../workspace/dashboard/Dashboa
 import WorkspaceLink from '../../workspace/WorkspaceLink.tsx'
 import { sectionTitle, studentCounts, visibleRows } from '../classes/classLabels.ts'
 import ClassReadState from '../classes/ClassReadState.tsx'
-import { classSectionPath, subjectClassPath } from '../classes/classRoutes.ts'
+import { classSectionPath, markClassPath, subjectClassPath } from '../classes/classRoutes.ts'
 import { TeachingState } from '../classes/tables/ClassTable.tsx'
 
 /** My Classes shows the rest. */
@@ -19,12 +19,15 @@ const ROW_LIMIT = 6
 function ClassRow({
   title,
   href,
+  markHref,
   item,
   badge,
 }: {
   title: string
   /** Missing while the class does not open yet. */
   href?: string
+  /** Present while the member teaches the class, so today's class is one step away. */
+  markHref?: string
   item: ClassSectionLabel & ClassCounts
   badge?: ReactNode
 }) {
@@ -50,6 +53,15 @@ function ClassRow({
       <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums text-muted">
         {badge}
         {studentCounts(item)}
+        {markHref ? (
+          <WorkspaceLink
+            href={markHref}
+            label={`Mark attendance: ${title}, ${place}`}
+            className="inline-flex min-h-10 items-center rounded-sm px-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+          >
+            Mark attendance
+          </WorkspaceLink>
+        ) : null}
       </div>
     </li>
   )
@@ -77,6 +89,11 @@ function ClassRows({ data }: { data: MyClasses }) {
         key={item.academic_offering_id}
         title={`${item.subject_name} (${item.subject_code})`}
         href={item.can_open ? subjectClassPath(item.academic_offering_id) : undefined}
+        markHref={
+          item.can_open && item.status === 'active' && item.period === 'current'
+            ? markClassPath(item.academic_offering_id)
+            : undefined
+        }
         item={item}
         badge={<TeachingState item={item} />}
       />

@@ -28,14 +28,15 @@ describe('student identity and information journey', () => {
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(logoutMock).toHaveBeenCalledOnce()
   })
-  it('does not revive an academic view from an old URL', async () => {
+  it('opens on the dashboard from the address of the removed attendance page', async () => {
     window.history.replaceState({}, '', '/student/attendance')
     mockAllLoaded()
     render(<StudentShell />)
     expect(
       await screen.findByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Attendance' })).not.toBeInTheDocument()
+    // Attendance is back as a page of its own, reached from the menu; student pages have no addresses.
+    expect(screen.getByRole('button', { name: 'Attendance' })).not.toHaveAttribute('aria-current')
     window.history.replaceState({}, '', '/')
   })
 })
