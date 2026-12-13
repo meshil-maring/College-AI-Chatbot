@@ -99,6 +99,7 @@ export default function NoticeManager() {
       )}
       {isFormOpen && (
         <NoticeForm
+          key={editing?.notice_id ?? 'new'}
           initial={editing}
           onClose={() => setIsFormOpen(false)}
           onSaved={(notice) => {

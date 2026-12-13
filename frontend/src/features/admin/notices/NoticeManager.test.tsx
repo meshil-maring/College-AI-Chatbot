@@ -121,6 +121,14 @@ describe('NoticeManager', () => {
     expect(row('Founders day').getByRole('button', { name: 'Publish' })).toBeInTheDocument()
   })
 
+  it('shows the text of the notice that was chosen last', async () => {
+    await openWith(published, notice({ notice_id: 'n2', title: 'Founders day', content: 'The college is closed.' }))
+    await userEvent.click(row().getByRole('button', { name: 'Edit' }))
+    await userEvent.click(row('Founders day').getByRole('button', { name: 'Edit' }))
+    expect(screen.getByLabelText('Title')).toHaveValue('Founders day')
+    expect(screen.getByLabelText('Content')).toHaveValue('The college is closed.')
+  })
+
   it('keeps the category and the publication when a notice is edited', async () => {
     vi.mocked(adminApi.updateNotice).mockResolvedValue({ ...published, title: 'New exam dates' })
     await openWith(published)
