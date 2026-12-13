@@ -88,6 +88,7 @@ export interface Faq {
   answer: string
   display_order: number
   is_active: boolean
+  is_published: boolean
   created_at: string
   updated_at: string
 }
@@ -107,6 +108,8 @@ export interface FaqUpdate {
   answer?: string | null
   display_order?: number | null
   is_active?: boolean | null
+  /** Publishing also activates the FAQ and gives its text to the AI Assistant, which takes seconds. */
+  is_published?: boolean | null
 }
 
 // ============================================================================

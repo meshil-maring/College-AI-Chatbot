@@ -168,7 +168,7 @@ def _communication_summary(
     institution_id: UUID | str,
     recent_limit: int,
 ) -> DashboardCommunication:
-    """Count active FAQs and published notices, and list the newest of those.
+    """Count published FAQs and notices, and list the newest notices.
 
     The list is the one students and Faculty read, so drafts stay out of it.
     """
@@ -176,7 +176,9 @@ def _communication_summary(
         db, institution_id, limit=recent_limit
     )
     return DashboardCommunication(
-        active_faqs=_count(db, "faqs", institution_id, is_active=True),
+        active_faqs=_count(
+            db, "faqs", institution_id, is_active=True, is_published=True
+        ),
         active_notices=_count(
             db, "notices", institution_id, is_active=True, is_published=True
         ),

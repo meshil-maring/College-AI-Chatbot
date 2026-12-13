@@ -41,7 +41,7 @@ continue to own database access and schemas continue to own request/response typ
 | `auth/` | Sign-in, sessions, account registration, authorization, RBAC and shared request-abuse controls |
 | `email/` | SMTP/Mailgun delivery, templates, encrypted outbox, worker and Mailgun webhooks |
 | `invitations/` | Platform/admin invitations, student onboarding links, invitation abuse controls and account acceptance/recovery |
-| `knowledge/` | Document pipeline and audience-aware retrieval; `resources/` owns drafts, review, staged uploads, legacy adapters and answer/history policy |
+| `knowledge/` | Document pipeline, copies of FAQ texts (`canonical_text.py`) and audience-aware retrieval; `resources/` owns drafts, review, staged uploads, legacy adapters and answer/history policy |
 | `members/` | A Faculty member's own profile (`own_profile.py`): the administrator's profile read for the signed-in member, plus their name, email and current responsibilities |
 | `platform/` | Institutions, organizations, tenancy and staff/faculty onboarding |
 | `students/` | Account identity profiles and permission-checked directory mutations, notices, notifications and resources |
@@ -51,6 +51,11 @@ their student record, and for Faculty through `get_member_notices`, whose route
 guard pins the institution. Both see the same notices. `admin/admin_notices.py`
 publishes them: that sets the date they are sorted by, unpublishing makes a notice
 a draft again, and neither copies it into the AI Assistant's sources.
+
+`admin/admin_faq.py` publishes FAQs, which does copy their text into those sources,
+through `knowledge/canonical_text.py`. The old copy goes before anything changes;
+an FAQ is marked as published last, and only if nobody changed it during the copy.
+A failed or outdated copy therefore leaves a draft that the assistant does not know.
 
 `students/student_directory.py` reads the institution-admin directory with
 server-validated `students.read` permission and tenant-scoped academic placement.

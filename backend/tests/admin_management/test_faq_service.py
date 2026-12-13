@@ -48,7 +48,7 @@ def test_create_faq_stays_out_of_rag_until_published() -> None:
     faq = _faq(is_published=False)
     with (
         patch("app.services.admin.admin_faq.get_admin_client", return_value=db),
-        patch("app.repositories.admin.admin_knowledge.create_faq", return_value=faq),
+        patch("app.repositories.admin.admin_faqs.create_faq", return_value=faq),
         patch("app.services.admin.admin_faq.sync_canonical_text_record") as sync_mock,
     ):
         result = admin_faq.create_faq(
@@ -63,7 +63,9 @@ def test_publish_faq_wraps_sync_failure() -> None:
     db = MagicMock()
     with (
         patch("app.services.admin.admin_faq.get_admin_client", return_value=db),
-        patch("app.repositories.admin.admin_knowledge.get_faq", return_value=_faq()),
+        patch("app.repositories.admin.admin_faqs.get_faq", return_value=_faq()),
+        patch("app.repositories.admin.admin_faqs.update_faq", return_value=_faq()),
+        patch("app.services.admin.admin_faq.remove_canonical_text_record"),
         patch(
             "app.services.admin.admin_faq.sync_canonical_text_record",
             side_effect=RuntimeError("pipeline down"),
@@ -73,13 +75,16 @@ def test_publish_faq_wraps_sync_failure() -> None:
             admin_faq.publish_faq(FAQ_ID, ACTOR)
     assert exc.value.code == "RAG_SYNC_FAILED"
 
+
 def test_update_faq_reactivates_with_resync() -> None:
     db = MagicMock()
     updated = _faq(answer="Updated answer")
     with (
         patch("app.services.admin.admin_faq.get_admin_client", return_value=db),
-        patch("app.repositories.admin.admin_knowledge.get_faq", return_value=_faq()),
-        patch("app.repositories.admin.admin_knowledge.update_faq", return_value=updated),
+        patch("app.repositories.admin.admin_faqs.get_faq", return_value=_faq()),
+        patch("app.repositories.admin.admin_faqs.update_faq", return_value=updated),
+        patch("app.repositories.admin.admin_faqs.mark_published", return_value=updated),
+        patch("app.services.admin.admin_faq.remove_canonical_text_record"),
         patch("app.services.admin.admin_faq.sync_canonical_text_record") as sync_mock,
     ):
         result = admin_faq.update_faq(FAQ_ID, FaqUpdate(answer="Updated answer"), ACTOR)
@@ -93,9 +98,9 @@ def test_update_faq_deactivation_removes_retrievable_content() -> None:
     db = MagicMock()
     with (
         patch("app.services.admin.admin_faq.get_admin_client", return_value=db),
-        patch("app.repositories.admin.admin_knowledge.get_faq", return_value=_faq()),
+        patch("app.repositories.admin.admin_faqs.get_faq", return_value=_faq()),
         patch(
-            "app.repositories.admin.admin_knowledge.update_faq",
+            "app.repositories.admin.admin_faqs.update_faq",
             return_value=_faq(is_active=False),
         ),
         patch(
@@ -113,7 +118,7 @@ def test_update_faq_404_when_missing() -> None:
     db = MagicMock()
     with (
         patch("app.services.admin.admin_faq.get_admin_client", return_value=db),
-        patch("app.repositories.admin.admin_knowledge.get_faq", return_value=None),
+        patch("app.repositories.admin.admin_faqs.get_faq", return_value=None),
     ):
         with pytest.raises(AppError) as exc:
             admin_faq.update_faq(FAQ_ID, FaqUpdate(answer="x"), ACTOR)
@@ -124,8 +129,8 @@ def test_delete_faq_removes_record_and_rag_content() -> None:
     db = MagicMock()
     with (
         patch("app.services.admin.admin_faq.get_admin_client", return_value=db),
-        patch("app.repositories.admin.admin_knowledge.get_faq", return_value=_faq()),
-        patch("app.repositories.admin.admin_knowledge.delete_faq") as delete_mock,
+        patch("app.repositories.admin.admin_faqs.get_faq", return_value=_faq()),
+        patch("app.repositories.admin.admin_faqs.delete_faq") as delete_mock,
         patch(
             "app.services.admin.admin_faq.remove_canonical_text_record", return_value=True
         ) as remove_mock,
@@ -141,7 +146,7 @@ def test_delete_faq_404_when_missing() -> None:
     db = MagicMock()
     with (
         patch("app.services.admin.admin_faq.get_admin_client", return_value=db),
-        patch("app.repositories.admin.admin_knowledge.get_faq", return_value=None),
+        patch("app.repositories.admin.admin_faqs.get_faq", return_value=None),
     ):
         with pytest.raises(AppError) as exc:
             admin_faq.delete_faq(FAQ_ID)

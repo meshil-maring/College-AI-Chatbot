@@ -218,10 +218,10 @@ def publish_faq_journey(admin_token: str) -> None:
         published = http.patch(
             f"{BASE_URL}/api/v1/admin/faqs/{faq_id}",
             headers=make_headers(admin_token),
-            json={"is_active": True},
+            json={"is_published": True},
         )
-        check("FAQ publish (is_active) returns 200", published.status_code == 200, str(published.status_code))
-        check("FAQ is_active toggle persisted", published.json().get("is_active") is True)
+        check("FAQ publish returns 200", published.status_code == 200, str(published.status_code))
+        check("FAQ is published and active", published.json().get("is_published") and published.json().get("is_active"))
 
     marker = f"faq:{faq_id}"
     doc = find_version_label_document(marker)

@@ -1,48 +1,37 @@
-import { useCallback, useState } from 'react'
-import { useAuth } from '../../auth/session/AuthProvider.tsx'
-import { createFaq, updateFaq } from '../../../services/admin/adminApi.ts'
+import { useState } from 'react'
 import type { Faq, FaqCreate } from '../../../types/admin.ts'
 
-/** Create or edit one FAQ. Saves through the admin API and reports the saved FAQ. */
+/** The text of one FAQ, new or existing. The page saves it and closes the form; a failure is explained here. */
 export default function FaqForm({
   initial,
+  onSave,
   onClose,
-  onSaved,
 }: {
   initial: Faq | null
+  onSave: (values: FaqCreate) => Promise<void>
   onClose: () => void
-  onSaved: (faq: Faq) => void
 }) {
-  const { accessToken } = useAuth()
   const [question, setQuestion] = useState(initial?.question ?? '')
   const [answer, setAnswer] = useState(initial?.answer ?? '')
   const [category, setCategory] = useState(initial?.category ?? 'general')
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const handleSubmit = useCallback(async () => {
-    if (accessToken === null) return
-    if (question.trim().length === 0 || answer.trim().length === 0) {
+  async function handleSubmit() {
+    const values = { question: question.trim(), answer: answer.trim(), category: category.trim() || 'general' }
+    if (values.question.length === 0 || values.answer.length === 0) {
       setError('Question and answer are required.')
       return
     }
     setIsSaving(true)
     setError(null)
     try {
-      const payload: FaqCreate = {
-        question: question.trim(),
-        answer: answer.trim(),
-        category: category.trim() || 'general',
-      }
-      const saved = initial
-        ? await updateFaq(accessToken, initial.faq_id, payload)
-        : await createFaq(accessToken, payload)
-      onSaved(saved)
+      await onSave(values)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save FAQ.')
       setIsSaving(false)
     }
-  }, [accessToken, question, answer, category, initial, onSaved])
+  }
 
   return (
     <div className="rounded-lg border border-line bg-surface p-4 space-y-3">
@@ -91,7 +80,8 @@ export default function FaqForm({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg border border-control bg-surface px-3 py-2 text-sm text-muted hover:bg-hover focus:outline-none focus:ring-2 focus:ring-accent"
+          disabled={isSaving}
+          className="rounded-lg border border-control bg-surface px-3 py-2 text-sm text-muted hover:bg-hover disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-accent"
         >
           Cancel
         </button>

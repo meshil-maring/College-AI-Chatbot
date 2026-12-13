@@ -51,7 +51,11 @@ flowchart TD
 
 FAQs remain canonical records. Their existing publication synchronization feeds
 the document pipeline; the shared resource list is a projection of that data,
-not an alternative FAQ editor or independent text store.
+not an alternative FAQ editor or independent text store. An FAQ is a draft until
+an administrator publishes it. Publishing copies its text into the public AI
+sources and takes a few seconds; an edit of a published FAQ replaces the copy,
+and unpublishing or deleting the FAQ removes it. If the copy fails, or someone
+changes the FAQ meanwhile, it stays a draft.
 
 ## Authenticated chatbot
 

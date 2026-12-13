@@ -67,9 +67,11 @@ export async function deleteDocument(accessToken: string, documentId: string): P
 // FAQs
 // ============================================================================
 
+/** Every FAQ, also those that Unpublish used to make inactive; they are drafts now. */
 export async function listFaqs(accessToken: string, institutionId?: string): Promise<Faq[]> {
-  const params = institutionId ? `?institution_id=${encodeURIComponent(institutionId)}` : ''
-  return requestJson<Faq[]>('GET', `${ADMIN_BASE}/faqs${params}`, accessToken)
+  const params = new URLSearchParams({ include_inactive: 'true' })
+  if (institutionId) params.set('institution_id', institutionId)
+  return requestJson<Faq[]>('GET', `${ADMIN_BASE}/faqs?${params}`, accessToken)
 }
 
 export async function createFaq(accessToken: string, payload: FaqCreate): Promise<Faq> {

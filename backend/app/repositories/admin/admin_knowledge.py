@@ -1,4 +1,4 @@
-"""Admin repositories for knowledge-source, document and FAQ data.
+"""Admin repositories for knowledge-source and document data.
 
 Phase Admin-2 — Backend Contracts & Repositories.
 
@@ -17,8 +17,6 @@ from supabase import Client
 
 from app.schemas.admin.admin import (
     DocumentVersionCreate,
-    FaqCreate,
-    FaqUpdate,
     KnowledgeSourceCreate,
     KnowledgeSourceUpdate,
 )
@@ -38,11 +36,6 @@ DOCUMENT_VERSION_COLUMNS = (
     "original_filename, file_type, mime_type, file_size_bytes, "
     "storage_bucket, storage_object_key, file_checksum, lifecycle_status, "
     "supersedes_version_id, created_by_user_id, created_at, updated_at"
-)
-
-FAQ_COLUMNS = (
-    "faq_id, institution_id, category, question, answer, display_order, "
-    "is_active, is_published, created_at, updated_at"
 )
 
 # Lifecycle statuses that still count as "live" knowledge sources.
@@ -150,7 +143,7 @@ def list_documents_for_source(
 
 
 def get_document_with_versions(client: Client, document_id: UUID | str) -> dict | None:
-    """Return a document row with its nested version history, newest first."""
+    """Return a document with its ``versions``, newest first, or None when there is none."""
     response = (
         client.table("documents")
         .select(f"{DOCUMENT_COLUMNS}, document_versions(*)")
@@ -159,7 +152,11 @@ def get_document_with_versions(client: Client, document_id: UUID | str) -> dict 
         .maybe_single()
         .execute()
     )
-    return response.data
+    # maybe_single() answers None, not an empty response, when no row matches.
+    row = None if response is None else response.data
+    if row is not None:
+        row["versions"] = row.get("document_versions") or []
+    return row
 
 
 def get_document_version(
@@ -238,68 +235,3 @@ def create_next_document_version(
         )
 
     return created
-
-
-# ============================================================================
-# FAQs
-# ============================================================================
-
-
-def list_faqs(
-    client: Client,
-    institution_id: UUID | None | str = None,
-    category: str | None = None,
-    include_inactive: bool = False,
-    limit: int = 200,
-) -> list[dict]:
-    """List FAQs ordered by display order.
-
-    When ``institution_id`` is None both global and per-institution FAQs are
-    returned (the caller filters as needed).
-    """
-    query = client.table("faqs").select(FAQ_COLUMNS)
-    if institution_id is not None:
-        query = query.eq("institution_id", str(institution_id))
-    if category is not None:
-        query = query.eq("category", category)
-    if not include_inactive:
-        query = query.eq("is_active", True)
-    response = query.order("display_order").limit(limit).execute()
-    return response.data
-
-
-def get_faq(client: Client, faq_id: UUID | str) -> dict | None:
-    """Return one FAQ row, or None when it does not exist."""
-    response = (
-        client.table("faqs")
-        .select(FAQ_COLUMNS)
-        .eq("faq_id", str(faq_id))
-        .maybe_single()
-        .execute()
-    )
-    if response is None:
-        return None
-    return response.data
-
-
-def create_faq(client: Client, payload: FaqCreate) -> dict:
-    """Insert a new FAQ row and return it."""
-    row = payload.model_dump(mode="json")
-    response = client.table("faqs").insert(row).execute()
-    return response.data[0]
-
-
-def update_faq(client: Client, faq_id: UUID | str, payload: FaqUpdate) -> dict | None:
-    """Apply a partial update to a FAQ and return the updated row."""
-    fields = payload.model_dump(mode="json", exclude_unset=True)
-    if not fields:
-        raise ValueError("FAQ update payload is empty")
-    response = (
-        client.table("faqs").update(fields).eq("faq_id", str(faq_id)).execute()
-    )
-    return response.data[0] if response.data else None
-
-
-def delete_faq(client: Client, faq_id: UUID | str) -> None:
-    """Delete a FAQ row."""
-    client.table("faqs").delete().eq("faq_id", str(faq_id)).execute()

@@ -14,7 +14,7 @@ permission dependency; it contains no endpoint handlers.
 | `members/responsibilities.py` | Class In-Charge and Subject Coordinator appointments (HOD stays under `/admin/department-heads`) |
 | `knowledge_sources.py` | Knowledge source creation, listing and updates |
 | `documents.py` | Document listing, upload, versions and deletion |
-| `faqs.py` | FAQ management and publication |
+| `faqs.py` | FAQ management; `PATCH` with `is_published` publishes or unpublishes. Publishing copies the text into the AI sources, which takes seconds; 502 `RAG_SYNC_FAILED` or 409 `FAQ_CHANGED` leaves a draft |
 | `notices.py` | Notice management; `PATCH` with `is_published` publishes or unpublishes |
 | `student_approvals.py` | Pending student account queue, approval and rejection |
 | `student_onboarding.py` | Student invitations, identity review, paginated directory, authenticated pending invitation email correction/edits/cancellation, profile edits, access state and guarded deletion |

@@ -13,7 +13,7 @@ from app.core.errors import AppError
 from app.db.supabase import get_admin_client
 from app.repositories.admin import admin_notices as notice_repo
 from app.schemas.admin.admin import NoticeCreate, NoticeUpdate
-from app.services.admin.admin_documents import remove_canonical_text_record
+from app.services.knowledge.canonical_text import remove_canonical_text_record
 
 
 def notice_marker(notice_id: UUID | str) -> str:

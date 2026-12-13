@@ -32,7 +32,7 @@ const descriptions: Partial<Record<AdminView, string>> = {
   approvals: 'Register students, send secure account setup links, and review self-registration requests.',
   notices: 'Write notices for students and faculty. They see a notice once you publish it.',
   documents: 'Manage the documents and knowledge sources used by your institution’s AI.',
-  faqs: 'Maintain clear answers to frequently asked questions.',
+  faqs: 'Write questions and answers for the AI Assistant, which anyone can ask. It uses an FAQ once you publish it.',
 }
 
 const icons: Record<AdminView, LucideIcon> = {

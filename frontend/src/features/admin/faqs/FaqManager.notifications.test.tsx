@@ -19,6 +19,7 @@ const faq: Faq = {
   question: 'What is the deadline?',
   answer: 'June 30.',
   is_active: true,
+  is_published: true,
   category: 'general',
   display_order: 0,
   institution_id: null,
@@ -52,6 +53,7 @@ describe('FaqManager notifications', () => {
     expect(adminApi.deleteFaq).toHaveBeenCalledWith('test-token', 'f1')
     // The request is still in flight: no success yet.
     expect(screen.queryByText('FAQ deleted successfully')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Deleting…' })).toBeDisabled()
     finish()
     expect(await screen.findByText('FAQ deleted successfully')).toBeInTheDocument()
     expect(screen.getAllByText('FAQ deleted successfully')).toHaveLength(1)
@@ -81,7 +83,7 @@ describe('FaqManager notifications', () => {
 
   it('confirms publishing changes after the server responds', async () => {
     const user = userEvent.setup()
-    vi.mocked(adminApi.updateFaq).mockResolvedValue({ ...faq, is_active: false })
+    vi.mocked(adminApi.updateFaq).mockResolvedValue({ ...faq, is_published: false })
     await renderList()
     await user.click(screen.getByRole('button', { name: 'Unpublish' }))
     expect(await screen.findByText('FAQ unpublished successfully')).toBeInTheDocument()

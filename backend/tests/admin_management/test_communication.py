@@ -44,7 +44,7 @@ def test_update_faq_deactivation_removes_retrievable_content() -> None:
     get_faq_mock = MagicMock(return_value=_faq_row())
     with (
         patch("app.services.admin.admin_faq.get_admin_client", return_value=db),
-        patch("app.repositories.admin.admin_knowledge.get_faq", get_faq_mock),
+        patch("app.repositories.admin.admin_faqs.get_faq", get_faq_mock),
         patch("app.services.admin.admin_faq.sync_canonical_text_record") as sync_mock,
         patch(
             "app.services.admin.admin_faq.remove_canonical_text_record"
@@ -67,7 +67,7 @@ def test_delete_faq_endpoint_removes_rag_content_and_audits() -> None:
     with (
         patch("app.services.admin.admin_faq.get_admin_client", return_value=db),
         patch(
-            "app.repositories.admin.admin_knowledge.get_faq",
+            "app.repositories.admin.admin_faqs.get_faq",
             return_value=_faq_row(),
         ),
         patch(

@@ -63,16 +63,22 @@ describe('adminApi', () => {
     ])
   })
 
-  it('listFaqs sends GET with auth header', async () => {
+  it('listFaqs asks for the drafts as well, with the auth header', async () => {
     const mockFetch = vi.mocked(fetch)
     mockFetch.mockResolvedValueOnce(
       new Response(JSON.stringify([]), { status: 200, headers: { 'content-type': 'application/json' } }),
     )
     const result = await listFaqs('token')
     const [url, options] = mockFetch.mock.calls[0] as [string, RequestInit]
-    expect(url).toBe('/api/v1/admin/faqs')
+    expect(url).toBe('/api/v1/admin/faqs?include_inactive=true')
     expect(options.headers).toEqual({ Authorization: 'Bearer token' })
     expect(result).toEqual([])
+
+    mockFetch.mockResolvedValueOnce(
+      new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } }),
+    )
+    await listFaqs('token', 'inst-1')
+    expect(mockFetch.mock.calls[1][0]).toBe('/api/v1/admin/faqs?include_inactive=true&institution_id=inst-1')
   })
 
   it('createFaq sends POST with JSON body', async () => {

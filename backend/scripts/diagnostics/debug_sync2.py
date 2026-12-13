@@ -13,11 +13,11 @@ from app.db.supabase import get_admin_client, create_supabase_client
 from app.services.knowledge.storage import get_r2_client, upload_file
 from app.config import settings
 
-from app.services.admin.admin_documents import (
+from app.services.admin.admin_documents import purge_version_retrieval_content
+from app.services.knowledge.canonical_text import (
     _get_or_create_canonical_knowledge_source,
     find_document_by_marker,
     sync_canonical_text_record,
-    purge_version_retrieval_content,
 )
 from app.repositories.knowledge.ingestion import (
     create_document,
