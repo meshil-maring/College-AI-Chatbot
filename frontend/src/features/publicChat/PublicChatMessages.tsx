@@ -50,7 +50,7 @@ export function EmptyState({ onSuggestion }: { onSuggestion: (question: string) 
   const suggestions = [
     'What programmes are described in the public college information?',
     'What admission information is available?',
-    'Are there any current public notices?',
+    'How can I contact the college?',
   ]
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center py-10 text-center sm:py-16">
@@ -62,8 +62,8 @@ export function EmptyState({ onSuggestion }: { onSuggestion: (question: string) 
       </div>
       <h2 className="mt-5 font-bold tracking-tight text-content text-section">Ask about the college</h2>
       <p className="mt-2 max-w-md text-sm leading-6 text-muted">
-        I can help find information in the college’s published FAQs, notices, and handbooks. Student-specific records
-        require sign-in.
+        I can help find information in the college’s published FAQs and handbooks. Student-specific records require
+        sign-in.
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-2" aria-label="Suggested questions">
         {suggestions.map((question) => (

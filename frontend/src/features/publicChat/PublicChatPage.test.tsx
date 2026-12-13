@@ -25,6 +25,13 @@ describe('public chat route and conversation', () => {
     expect(screen.queryByRole('navigation', { name: /student|admin|staff|faculty/i })).not.toBeInTheDocument()
   })
 
+  it('only offers what the assistant can read, which does not include notices', () => {
+    render(<App />)
+    expect(screen.getByText(/published FAQs and handbooks/)).toBeInTheDocument()
+    expect(within(screen.getByLabelText('Suggested questions')).getAllByRole('button')).toHaveLength(3)
+    expect(document.body.textContent).not.toMatch(/notice/i)
+  })
+
   it('reuses the same public chat for the institution-facing /u route', () => {
     window.history.replaceState({}, '', '/u/git/ai')
     render(<App />)
