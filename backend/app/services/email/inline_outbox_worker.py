@@ -14,6 +14,8 @@ import asyncio
 import logging
 from typing import Any, Callable
 
+import httpx
+
 from app.services.email.email_outbox_worker import EmailOutboxWorker
 
 logger = logging.getLogger(__name__)
@@ -34,11 +36,27 @@ async def run_inline_worker(
     stop: asyncio.Event,
     process_once: Callable[[], Any] | None = None,
 ) -> None:
-    """Send queued emails until ``stop`` is set; one failed pass never ends the loop."""
+    """Send queued emails until ``stop`` is set; one failed pass never ends the loop.
+
+    Without a network, or while the Supabase project is paused, every pass fails
+    in the same way. That is reported once, and once more when it is over.
+    """
     process = process_once or EmailOutboxWorker().process_once
+    waiting = False
     while not stop.is_set():
         try:
             await asyncio.to_thread(process)
+            if waiting:
+                waiting = False
+                logger.warning("event=email_outbox_inline_worker_resumed")
+        except httpx.TransportError as failure:
+            if not waiting:
+                waiting = True
+                logger.warning(
+                    "event=email_outbox_inline_worker_waiting reason=database_unreachable "
+                    "category=%s hint=check_network_and_that_the_supabase_project_runs",
+                    type(failure).__name__,
+                )
         except Exception:  # noqa: BLE001 - keep the dev loop alive; details are logged
             logger.exception("event=email_outbox_inline_worker_failed")
         try:

@@ -108,6 +108,9 @@ For local development, `EMAIL_OUTBOX_WORKER_INLINE=true` makes the backend send
 queued invitation emails itself every `EMAIL_OUTBOX_WORKER_INTERVAL_SECONDS`
 (default 10) through `app/services/email/inline_outbox_worker.py`. It is ignored
 outside local/test environments, so deployments still need their own scheduler.
+While the database cannot be reached, for example because the Supabase project is
+paused, it logs `email_outbox_inline_worker_waiting` once, keeps trying, and logs
+`email_outbox_inline_worker_resumed` when the connection works again.
 
 Shared HTML rendering escapes content and preserves plain text. Templates cover
 verification, registration receipt, invitation codes, recovery, approval,

@@ -1,9 +1,11 @@
 """The development-only inline email outbox worker."""
 
 import asyncio
+import logging
 import time
 from types import SimpleNamespace
 
+import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -47,6 +49,39 @@ def test_loop_keeps_sending_after_a_failed_pass_and_stops_cleanly():
 
     asyncio.run(scenario())
     assert len(calls) >= 3
+
+
+def test_an_unreachable_database_is_reported_once_and_again_when_it_is_back(caplog):
+    unreachable = httpx.ConnectError("[Errno 11001] getaddrinfo failed for project.example")
+    passes = [unreachable, unreachable, None, None, unreachable, RuntimeError("a real fault")]
+    calls = []
+
+    async def scenario():
+        stop, loop = asyncio.Event(), asyncio.get_running_loop()
+
+        def process():
+            calls.append(1)
+            if len(calls) == len(passes):
+                loop.call_soon_threadsafe(stop.set)
+            outcome = passes[len(calls) - 1]
+            if outcome is not None:
+                raise outcome
+
+        await asyncio.wait_for(inline.run_inline_worker(0.001, stop, process), timeout=5)
+
+    with caplog.at_level(logging.INFO, logger=inline.__name__):
+        asyncio.run(scenario())
+
+    events = [record.getMessage().split()[0] for record in caplog.records]
+    assert events == [
+        "event=email_outbox_inline_worker_waiting",
+        "event=email_outbox_inline_worker_resumed",
+        "event=email_outbox_inline_worker_waiting",
+        "event=email_outbox_inline_worker_failed",
+    ]
+    # Only the unexpected fault keeps its details.
+    assert [bool(record.exc_info) for record in caplog.records] == [False, False, False, True]
+    assert "project.example" not in " ".join(record.getMessage() for record in caplog.records)
 
 
 def test_application_starts_and_stops_the_worker(monkeypatch):
