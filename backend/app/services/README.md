@@ -145,6 +145,13 @@ replays completed receipts. `operations.py` owns safe RPC error translation and
 atomic completion payloads. `chat_support/answers.py` retains legacy persistence
 for unkeyed callers; keyed turns persist all answer records in one SQL transaction.
 
+`ai/chat_support/published_faqs.py` finds close published FAQs for messages that
+intent classification would answer without searching. Both chats authorize the
+result and fall back to their earlier reply; see
+[published FAQs come first](../../../docs/architecture/ai-chatbot/WORKFLOWS.md#published-faqs-come-first).
+`ai/public_answers.py` bounds, checks and projects what an anonymous visitor may
+read in an answer.
+
 `ai/chat_support/history_sources.py` batches citation restoration for history API
 reads. A policy change redacts the affected answer and dependent tail; unavailable
 resource context also removes its questions. Internal generation history skips

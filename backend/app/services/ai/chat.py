@@ -34,6 +34,7 @@ from .chat_support.history import (
     _is_self_contained_question,
 )
 from .chat_support.persistence import persist_response
+from .chat_support.published_faqs import faq_question, find_published_faqs
 from .chat_support.response import finish_response
 from .chat_support.answers import save_legacy_answer
 from .turns.operations import complete as complete_turn
@@ -158,34 +159,48 @@ def process_chat_request(
             _map_retrieval_result_to_chunk(result) for result in response.results
         ]
 
-    policy = snapshot(client, user_id, request.institution_id, retrieved_chunks, messages)
-    policy = bind_policy(policy, resource_context)
-    start = time.perf_counter()
-    context = build_chat_context(
-        request=request,
-        retrieval_query=retrieval_query,
-        conversation_history=conversation_history,
-        retrieved_chunks=retrieved_chunks,
-        intent=intent,
-    )
-    timings["context_build_latency_ms"] = int((time.perf_counter() - start) * 1000)
-    start = time.perf_counter()
-    prompt_text = ""
-    if context is not None:
-        try:
-            prompt_text = _build_user_content(context)
-        except Exception:
-            pass
-    timings["prompt_build_latency_ms"] = int((time.perf_counter() - start) * 1000)
-    start = time.perf_counter()
-    result = generate_chat_response(
-        query=request.user_query,
-        intent=intent,
-        context=context,
-        provider=provider,
-        service_factory=AIGenerationService,
-    )
-    latency_ms = int((time.perf_counter() - start) * 1000)
+    # A published FAQ comes before a general answer or a fixed reply. When it does
+    # not answer the question, the turn continues as before and keeps no FAQ source.
+    attempts = [(intent, retrieved_chunks)]
+    question = None if resource_context else faq_question(request.user_query, intent)
+    faqs = find_published_faqs(
+        client, request.institution_id, question, search=retrieve, actor_user_id=user_id
+    ) if question else []
+    if faqs:
+        attempts.insert(0, (ConversationIntent.AUTHENTICATED_COLLEGE_KNOWLEDGE, faqs))
+
+    latency_ms = 0
+    for intent, retrieved_chunks in attempts:
+        policy = snapshot(client, user_id, request.institution_id, retrieved_chunks, messages)
+        policy = bind_policy(policy, resource_context)
+        start = time.perf_counter()
+        context = build_chat_context(
+            request=request,
+            retrieval_query=retrieval_query,
+            conversation_history=conversation_history,
+            retrieved_chunks=retrieved_chunks,
+            intent=intent,
+        )
+        timings["context_build_latency_ms"] = int((time.perf_counter() - start) * 1000)
+        start = time.perf_counter()
+        prompt_text = ""
+        if context is not None:
+            try:
+                prompt_text = _build_user_content(context)
+            except Exception:
+                pass
+        timings["prompt_build_latency_ms"] = int((time.perf_counter() - start) * 1000)
+        start = time.perf_counter()
+        result = generate_chat_response(
+            query=request.user_query,
+            intent=intent,
+            context=context,
+            provider=provider,
+            service_factory=AIGenerationService,
+        )
+        latency_ms += int((time.perf_counter() - start) * 1000)
+        if result.status == "success":
+            break
     timings["llm_request_latency_ms"] = latency_ms
     timings["llm_ttft_ms"] = latency_ms
     timings["llm_generation_latency_ms"] = latency_ms

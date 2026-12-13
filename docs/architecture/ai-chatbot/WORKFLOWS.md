@@ -57,6 +57,31 @@ sources and takes a few seconds; an edit of a published FAQ replaces the copy,
 and unpublishing or deleting the FAQ removes it. If the copy fails, or someone
 changes the FAQ meanwhile, it stays a draft.
 
+## Published FAQs come first
+
+Intent classification reads many everyday questions as something other than a
+college question: "Where is the canteen?" as general knowledge, "Is there a gym?"
+as ambiguous, "Hi, when does the library open?" as casual, and "How do I change my
+account password?" as a restricted action. Both chats therefore compare such a
+message with the college's published FAQs before they use the general answer or
+the fixed reply:
+
+1. `chat_support/published_faqs.py` decides whether to compare. Greetings without
+   a question, a single topic such as "attendance?", orders such as "Delete this
+   notice", questions about the assistant and personal records are never compared.
+   In signed-in chat, neither is a conversation about one selected resource.
+2. Only the college's own public, published FAQ sources are searched, with the
+   anonymous or the signed-in person's audience. FAQs below `FAQ_MIN_SIMILARITY`
+   (default 0.40) are left out. A college without FAQs costs one small query.
+3. The usual grounded generation decides whether the FAQs answer the question. If
+   they do, the reply names the FAQ source. If they do not, the turn continues as
+   before and keeps no FAQ provenance, so taking that FAQ back later does not hide
+   the reply.
+
+Questions that are classified as college questions already search every eligible
+source, FAQs included, and do not take this step. A failed FAQ lookup is logged
+without content and the turn continues without it.
+
 ## Authenticated chatbot
 
 ```mermaid
@@ -65,9 +90,13 @@ flowchart TD
     A --> O[Create or verify owned conversation and optional resource context]
     O --> H[Load bounded authorized history]
     H --> I{Existing intent classification}
-    I -->|Casual / general / AI identity| D[Direct response without invented institution facts]
-    I -->|Ambiguous| C[Ask a clarifying question]
-    I -->|Private records / restricted action| P[Explain supported access or workflow]
+    I -->|AI identity| D[Direct response without invented institution facts]
+    I -->|Private records| P[Explain supported access or workflow]
+    I -->|Casual / general / ambiguous / restricted action| F{Published FAQ answers it?}
+    F -->|Yes| V
+    F -->|No: casual / general| D
+    F -->|No: ambiguous| C[Ask a clarifying question]
+    F -->|No: restricted action| P
     I -->|Institution or resource question| W[Rewrite follow-up when necessary]
     W --> R[Retrieve within authorized source scope]
     R --> E{Relevant authorized evidence?}
@@ -111,7 +140,8 @@ Trace technical events without logging raw prompts or document contents by defau
 
 Keep anonymous chat separate: resolve a public institution code, apply existing
 rate/concurrency controls, and answer institution questions only from currently
-authorized public knowledge. It remains stateless at the API boundary. Shared
+authorized public knowledge, starting with [published FAQs](#published-faqs-come-first).
+It remains stateless at the API boundary. Shared
 visual primitives do not make authenticated resources or conversation history
 available anonymously.
 

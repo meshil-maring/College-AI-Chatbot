@@ -84,6 +84,11 @@ class Settings(EmailSettings, SettingsValidation):
     #   query-interpretation step. The rewriter must stay token-cheap.
     # ------------------------------------------------------------------
     retrieval_top_k: int = Field(default=4, gt=0, le=20)
+    # How close a published FAQ must be before a general or ambiguous message is
+    # answered from it. Recorded searches with the configured embedding model
+    # scored 0.50 to 0.84 for the right text and mostly 0.13 to 0.42 for
+    # unrelated text. The model still decides whether the FAQ answers.
+    faq_min_similarity: float = Field(default=0.40, ge=0, le=1)
     # Public RAG context is independently bounded after repository-backed
     # provenance verification. Oversized chunks are excluded rather than
     # truncated so the application never changes their factual meaning.
