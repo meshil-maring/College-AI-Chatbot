@@ -13,6 +13,7 @@ same way; the database derives the receiving department and the actor's authorit
 teaching and responsibility tables stay closed even to the service role.
 `academics/class_attendance.py` calls the class attendance RPCs the same way; its
 tables are closed too, so every read and change goes through those functions.
+`academics/class_assessments.py` calls the class assessment RPCs in the same way.
 `admin/member_responsibilities.py` also reads a member's own current appointments
 for their profile through `read_my_responsibilities`.
 

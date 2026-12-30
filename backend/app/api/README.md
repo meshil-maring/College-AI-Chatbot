@@ -8,7 +8,7 @@ URL prefix, permissions or request/response models.
 
 | Package | Router modules |
 | --- | --- |
-| `academics/` | `academic_setup.py`: five-entity API (departments, programs, academic years, semesters, courses); `academic_structure.py`: versioned curricula, program semesters, cohorts, class sections and offerings; `teaching_assignments.py`: `/teaching-assignments` for administrators and Heads of Department; `my_classes.py`: `/my-classes` reads for Faculty; `class_attendance.py`: attendance of one of those classes, and a student's own |
+| `academics/` | `academic_setup.py`: five-entity API (departments, programs, academic years, semesters, courses); `academic_structure.py`: versioned curricula, program semesters, cohorts, class sections and offerings; `teaching_assignments.py`: `/teaching-assignments` for administrators and Heads of Department; `my_classes.py`: `/my-classes` reads for Faculty; `class_attendance.py`: attendance of one of those classes, and a student's own; `class_assessments.py`: marks of one of those classes, and a student's own |
 | `admin/` | `admin.py` assembles feature routers; see the [Admin API guide](admin/README.md). `student_onboarding.py` provisions students, sends setup links, exposes the directory, and routes permission-checked profile management |
 | `ai/` | `conversations.py`, `chat_turns.py` (authenticated read-only recovery status) |
 | `auth/` | Core auth feature routers, student login, registration and development tools; see the [Auth API guide](auth/README.md) |
@@ -72,6 +72,16 @@ correct and remove one. Changes carry the version they were made on; a newer one
 signed-in student's own attendance with `registration.own.read` and name no student.
 Reads return `503 ATTENDANCE_NOT_INSTALLED` until the `20261212030000`–`20261212050000`
 database updates are applied.
+
+`academics/class_assessments.py` keeps the tests, assignments and practicals of one of those
+classes under `/my-classes/{offering_id}/assessments`: `GET` lists them with each student's
+total, `POST` adds a draft, and `GET`, `PATCH` and `DELETE` on `/{assessment_id}` read, change
+and remove one. `PATCH .../marks` saves the marks that change (a number, `"absent"`, or `null`
+to take one back) and `POST .../publish` shows them to the students. Changes carry the version
+they were made on; a newer one returns `409 MARKS_CHANGED`. `GET /my-marks` reads the signed-in
+student's own published marks with `registration.own.read` and carries nothing about the rest
+of the class. Everything returns `503 MARKS_NOT_INSTALLED` until the
+`20261230000000`–`20261230020000` database updates are applied.
 
 `members/members.py` gives Faculty their own employee profile with current
 responsibilities (`GET /members/me/profile`, needs `profile.own.read`) and the

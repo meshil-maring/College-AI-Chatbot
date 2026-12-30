@@ -48,7 +48,8 @@ isolation. `my_classes.test.sql` covers who may open a class or section in My Cl
 who is listed in it, how students are counted, and that a member reads only their own
 current responsibilities. `class_attendance.test.sql` covers who may mark, correct and
 remove a class and for which days, how attendance is counted, and that a student reads only
-their own. Both start from the small college in `supabase/tests/fixtures/college.psql`, so
+their own. `class_assessments.test.sql` covers who may add, mark, publish and correct a test,
+how marks are added up, and that students see only their own published marks. All three start from the small college in `supabase/tests/fixtures/college.psql`, so
 run the whole folder, as above, rather than one file. Add a test whenever a trigger,
 constraint or access rule changes.
 

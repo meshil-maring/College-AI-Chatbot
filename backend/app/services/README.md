@@ -30,6 +30,12 @@ which days (the teacher for 7 days, the department's Head at any time in the ter
 which students need a mark, what counts as attended and what is below 75%. Every
 change is kept with its author, the mark before it, and an audit entry.
 
+`academics/class_assessments.py` adds, marks, publishes, corrects and removes the tests,
+assignments and practicals of one of those classes, and reads a student's own marks. SQL
+decides who may write (the teacher until 7 days after publishing, then the department's Head),
+adds up every total with an absence as 0, and shows a student only published marks. Marks are
+never given to the AI Assistant.
+
 Services are grouped by feature. API routers call these modules; repositories
 continue to own database access and schemas continue to own request/response types.
 
