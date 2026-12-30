@@ -6,6 +6,7 @@ __pycache__/
 .env
 
 # Supabase temp files
+supabase/.branches/
 supabase/.temp/
 
 # pytest
