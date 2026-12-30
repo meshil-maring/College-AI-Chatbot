@@ -49,7 +49,12 @@ who is listed in it, how students are counted, and that a member reads only thei
 current responsibilities. `class_attendance.test.sql` covers who may mark, correct and
 remove a class and for which days, how attendance is counted, and that a student reads only
 their own. `class_assessments.test.sql` covers who may add, mark, publish and correct a test,
-how marks are added up, and that students see only their own published marks. All three start from the small college in `supabase/tests/fixtures/college.psql`, so
+how marks are added up, and that students see only their own published marks.
+`college_schedule.test.sql` covers who sets the period times, working days and holidays, and that
+nothing a timetable uses is taken away; `class_timetables.test.sql` who makes and publishes a
+section's timetable and which clashes stop it; `class_timetable_weeks.test.sql` what teachers and
+students see on each day. All of these start from the small college in
+`supabase/tests/fixtures/college.psql`, and the timetable tests also use `timetable.psql`, so
 run the whole folder, as above, rather than one file. Add a test whenever a trigger,
 constraint or access rule changes.
 

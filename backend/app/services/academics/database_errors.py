@@ -48,6 +48,7 @@ def translate_deletion_error(exc: Exception, noun: str) -> AppError:
             "admission_cohorts": "batches", "academic_sections": "class sections",
             "academic_offerings": "subject offerings",
             "student_semester_registrations": "student assignments or registrations",
+            "class_timetables": "class timetables",
         }.get(str(getattr(exc, "details", "")), "records")
         return AppError(
             f"This {noun} cannot be deleted because it has linked {label}, "

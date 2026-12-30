@@ -8,7 +8,7 @@ URL prefix, permissions or request/response models.
 
 | Package | Router modules |
 | --- | --- |
-| `academics/` | `academic_setup.py`: five-entity API (departments, programs, academic years, semesters, courses); `academic_structure.py`: versioned curricula, program semesters, cohorts, class sections and offerings; `teaching_assignments.py`: `/teaching-assignments` for administrators and Heads of Department; `my_classes.py`: `/my-classes` reads for Faculty; `class_attendance.py`: attendance of one of those classes, and a student's own; `class_assessments.py`: marks of one of those classes, and a student's own |
+| `academics/` | `academic_setup.py`: five-entity API (departments, programs, academic years, semesters, courses); `academic_structure.py`: versioned curricula, program semesters, cohorts, class sections and offerings; `teaching_assignments.py`: `/teaching-assignments` for administrators and Heads of Department; `my_classes.py`: `/my-classes` reads for Faculty; `class_attendance.py`: attendance of one of those classes, and a student's own; `class_assessments.py`: marks of one of those classes, and a student's own; `class_timetables.py`: the college day, each section's timetable, and one's own week |
 | `admin/` | `admin.py` assembles feature routers; see the [Admin API guide](admin/README.md). `student_onboarding.py` provisions students, sends setup links, exposes the directory, and routes permission-checked profile management |
 | `ai/` | `conversations.py`, `chat_turns.py` (authenticated read-only recovery status) |
 | `auth/` | Core auth feature routers, student login, registration and development tools; see the [Auth API guide](auth/README.md) |
@@ -82,6 +82,19 @@ they were made on; a newer one returns `409 MARKS_CHANGED`. `GET /my-marks` read
 student's own published marks with `registration.own.read` and carries nothing about the rest
 of the class. Everything returns `503 MARKS_NOT_INSTALLED` until the
 `20261230000000`–`20261230020000` database updates are applied.
+
+`academics/class_timetables.py` keeps the college day and each section's weekly timetable.
+`GET /college-schedule` reads the period times, working days, time zone and holidays; `PUT`
+saves them and `POST`/`DELETE` under `/college-schedule/holidays` change the holidays, with
+`courses.manage`. `GET /class-timetables` lists the sections an administrator or Head of
+Department makes timetables for. `/class-timetables/{section_id}` reads one with its clashes,
+`PUT .../draft` saves the whole week as a draft, `POST .../publish` shows it from its start day
+and `DELETE .../{timetable_id}` discards a draft or withdraws one that has not begun. Changes
+carry the version they were made on; a newer one returns `409 TIMETABLE_CHANGED`, and clashes
+that stop publishing return `409 TIMETABLE_CLASHES`. `GET /my-timetable` (students,
+`registration.own.read`) and `GET /my-timetable/teaching` (Faculty, `students.read`) read the
+week of `?day=`, or this week. Everything returns `503 TIMETABLE_NOT_INSTALLED` until the
+`20261231000000`–`20261231040000` database updates are applied.
 
 `members/members.py` gives Faculty their own employee profile with current
 responsibilities (`GET /members/me/profile`, needs `profile.own.read`) and the

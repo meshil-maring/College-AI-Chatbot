@@ -1,0 +1,90 @@
+-- Short words for the timetable tests. Include it after college.psql. Days are counted
+-- from today, so 0 is today's weekday and 1 is tomorrow's. The day three days from now
+-- is not a working day.
+
+CREATE FUNCTION pg_temp.wd(p_days int) RETURNS int LANGUAGE sql AS $$
+    SELECT extract(isodow FROM current_date + p_days)::int;
+$$;
+CREATE FUNCTION pg_temp.period(p_name text) RETURNS uuid LANGUAGE sql AS $$
+    SELECT period_id FROM college_periods WHERE name = p_name AND institution_id = pg_temp.id('college') AND place IS NOT NULL;
+$$;
+
+-- The commands answer with the version they leave, or the code they are refused with.
+-- Periods as in 'P1 09:00 10:00, Tea 11:00 11:15 break'. One already there keeps its ID.
+CREATE FUNCTION pg_temp.day(p_who text, p_version int, p_periods text, p_zone text DEFAULT 'UTC', p_off int DEFAULT 3)
+RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+    RETURN 'version ' || (public.save_college_schedule(pg_temp.id(p_who), pg_temp.id('college'), p_version, p_zone,
+        ARRAY(SELECT d FROM generate_series(1, 7) d WHERE d <> pg_temp.wd(p_off))::smallint[],
+        (SELECT jsonb_agg(jsonb_build_object('period_id', pg_temp.period(split_part(p, ' ', 1)), 'name', split_part(p, ' ', 1),
+             'starts_at', split_part(p, ' ', 2), 'ends_at', split_part(p, ' ', 3), 'is_break', split_part(p, ' ', 4) = 'break'))
+         FROM unnest(string_to_array(p_periods, ', ')) p)) ->> 'schedule_version');
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
+END;
+$$;
+CREATE FUNCTION pg_temp.holiday(p_who text, p_name text, p_from int, p_until int) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+    PERFORM public.add_college_holiday(pg_temp.id(p_who), pg_temp.id('college'), p_name, current_date + p_from, current_date + p_until);
+    RETURN 'added';
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
+END;
+$$;
+
+-- A week as in 'a_prog 0 P1 Lab-1, a_calc 1 P2 - group': the class, the day, the period,
+-- the room (a dash is none) and whether it is for a part of the section.
+CREATE FUNCTION pg_temp.entries(p_week text) RETURNS jsonb LANGUAGE sql AS $$
+    SELECT COALESCE(jsonb_agg(jsonb_build_object('academic_offering_id', pg_temp.id(split_part(e, ' ', 1)),
+        'weekday', pg_temp.wd(split_part(e, ' ', 2)::int), 'period_id', COALESCE(pg_temp.period(split_part(e, ' ', 3)), pg_temp.id('none')),
+        'room', NULLIF(split_part(e, ' ', 4), '-'), 'for_group', split_part(e, ' ', 5) = 'group')), '[]')
+    FROM unnest(string_to_array(p_week, ', ')) e;
+$$;
+CREATE FUNCTION pg_temp.save(p_who text, p_section text, p_version int, p_starts int, p_week text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+    RETURN 'version ' || (public.save_class_timetable(pg_temp.id(p_who), pg_temp.id('college'), pg_temp.id(p_section),
+        p_version, current_date + p_starts, pg_temp.entries(p_week)) ->> 'version');
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
+END;
+$$;
+CREATE FUNCTION pg_temp.publish(p_who text, p_section text, p_version int) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+    RETURN 'version ' || (public.publish_class_timetable(
+        pg_temp.id(p_who), pg_temp.id('college'), pg_temp.id(p_section), p_version) ->> 'version');
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
+END;
+$$;
+
+CREATE FUNCTION pg_temp.sheet(p_who text, p_section text) RETURNS jsonb LANGUAGE sql AS $$
+    SELECT public.read_class_timetable(pg_temp.id(p_who), pg_temp.id('college'), pg_temp.id(p_section));
+$$;
+-- One of a section's timetables: draft, current or upcoming.
+CREATE FUNCTION pg_temp.timetable(p_section text, p_status text) RETURNS jsonb LANGUAGE sql AS $$
+    SELECT t FROM jsonb_array_elements(pg_temp.sheet('hodcse', p_section) -> 'timetables') t WHERE t ->> 'status' = p_status;
+$$;
+CREATE FUNCTION pg_temp.remove(p_who text, p_section text, p_version int, p_status text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+    RETURN 'version ' || (public.remove_class_timetable(pg_temp.id(p_who), pg_temp.id('college'), pg_temp.id(p_section), p_version,
+        COALESCE((pg_temp.timetable(p_section, p_status) ->> 'timetable_id')::uuid, pg_temp.id('none'))) ->> 'version');
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
+END;
+$$;
+-- What does not fit, as in 'teacher: PROG with PROG of Section B (Teacher Test)'.
+CREATE FUNCTION pg_temp.clashes(p_section text, p_status text) RETURNS text LANGUAGE sql AS $$
+    SELECT COALESCE(string_agg(concat(c ->> 'kind', ': ', s.subject_code, ' with ' || (c #>> '{other,subject_code}') || ' of '
+        || (c #>> '{other,section_name}'), ' (' || COALESCE(c ->> 'teacher_name', c ->> 'room', c ->> 'student_count') || ')'), '; ' ORDER BY n), 'none')
+    FROM jsonb_array_elements(pg_temp.timetable(p_section, p_status) -> 'clashes') WITH ORDINALITY x(c, n)
+    JOIN academic_offerings o ON o.academic_offering_id = (c ->> 'academic_offering_id')::uuid
+    JOIN curriculum_subjects s ON s.curriculum_subject_id = o.curriculum_subject_id;
+$$;
+
+-- A teacher's or a student's own week, and what they see on one day of it.
+CREATE FUNCTION pg_temp.week(p_who text, p_day int) RETURNS jsonb LANGUAGE sql AS $$
+    SELECT CASE WHEN p_who IN ('asha', 'bala', 'chitra', 'dev', 'esha', 'farid')
+        THEN public.read_my_timetable(pg_temp.id(p_who), pg_temp.id('college'), current_date + p_day)
+        ELSE public.read_my_teaching_timetable(pg_temp.id(p_who), pg_temp.id('college'), current_date + p_day) END;
+$$;
+CREATE FUNCTION pg_temp.on_day(p_who text, p_day int) RETURNS text LANGUAGE sql AS $$
+    SELECT COALESCE(d ->> 'holiday', (
+        SELECT string_agg(concat(c ->> 'subject_code', ' ', c ->> 'starts_at', '-', c ->> 'ends_at', ' ' || (c ->> 'room')), '; ' ORDER BY n)
+        FROM jsonb_array_elements(d -> 'classes') WITH ORDINALITY x(c, n)), 'nothing')
+    FROM jsonb_array_elements(pg_temp.week(p_who, p_day) -> 'days') d WHERE (d ->> 'day')::date = current_date + p_day;
+$$;

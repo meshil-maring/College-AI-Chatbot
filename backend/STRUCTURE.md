@@ -61,7 +61,7 @@ all four layers identical.
 
 | Feature | Owns |
 | --- | --- |
-| `academics` | Academic Setup foundations, dated terms, subjects, legacy mappings, versioned curricula, program progression, admission cohorts, sections and offerings; semester registration, transfers, teaching, My Classes and class attendance |
+| `academics` | Academic Setup foundations, dated terms, subjects, legacy mappings, versioned curricula, program progression, admission cohorts, sections and offerings; semester registration, transfers, teaching, My Classes, class attendance, marks and timetables |
 | `admin` | Administrative workflows, dashboard and knowledge management |
 | `ai` | Chat, conversations, generation and privacy safeguards |
 | `auth` | Authentication, account registration, sessions and access policy services |

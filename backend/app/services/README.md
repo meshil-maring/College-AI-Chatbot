@@ -36,6 +36,13 @@ decides who may write (the teacher until 7 days after publishing, then the depar
 adds up every total with an absence as 0, and shows a student only published marks. Marks are
 never given to the AI Assistant.
 
+`academics/class_timetables.py` keeps the college day and each section's weekly timetable, and
+reads a teacher's or a student's own week. SQL decides who may change one (an administrator with
+Academic Setup access, or the Head of the section's department), finds the clashes that stop
+publishing, and works out the classes of each day from the timetables, holidays, term dates and
+teaching assignments. "Today" is the day in the college's time zone here; other features still
+count days in UTC. Attendance never needs a timetable, and the AI Assistant never reads one.
+
 Services are grouped by feature. API routers call these modules; repositories
 continue to own database access and schemas continue to own request/response types.
 

@@ -14,13 +14,17 @@ made on and only the marks that change.
 optional pass mark) and the marks that change: a number of at most two decimals, `"absent"`,
 or null to take one back.
 
+`academics/class_timetables.py` defines the college day (periods that do not overlap, working
+days, time zone), a holiday, and a section's draft week: one entry for each subject in a period,
+with its room and whether it is for a part of the section.
+
 Pydantic request, response and domain models are grouped by feature, matching
 the API and service layout. Model definitions, validators, field names, defaults
 and serialization rules stay in their existing modules.
 
 | Package | Schema modules |
 | --- | --- |
-| `academics/` | `academic_setup.py`: existing contracts; `academic_structure.py`: strict create/update contracts for program semesters, curricula, cohorts, academic sections and offerings; `teaching_assignments.py`: assign and decision bodies; `class_attendance.py`: marks of a class and corrections; `class_assessments.py`: assessments and their marks |
+| `academics/` | `academic_setup.py`: existing contracts; `academic_structure.py`: strict create/update contracts for program semesters, curricula, cohorts, academic sections and offerings; `teaching_assignments.py`: assign and decision bodies; `class_attendance.py`: marks of a class and corrections; `class_assessments.py`: assessments and their marks; `class_timetables.py`: the college day, holidays and a section's week |
 | `admin/` | `admin.py`, `admin_dashboard.py`, `admin_memberships.py`, `member_invitations.py`, `member_profiles.py` (employee profile and account history contracts), `member_responsibilities.py`, `institution_admins.py` |
 | `ai/` | `chat.py`, `chat_turns.py`, `chat_response.py`, `citation.py`, `conversation.py`, `generation.py`, `session.py` |
 | `auth/` | `auth.py`, `student_auth.py`, `users.py`, `phase81.py` (scoped permission requests) |
