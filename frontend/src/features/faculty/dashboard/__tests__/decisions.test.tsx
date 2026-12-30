@@ -4,10 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient } from '../../../../lib/queryClient.ts'
 import { getTeachingAssignments } from '../../../../services/academics/teachingApi.ts'
 import { getMyClasses } from '../../../../services/academics/myClassesApi.ts'
+import { getMyTeachingTimetable } from '../../../../services/academics/myTimetableApi.ts'
 import { getMemberNotices, getOwnProfile } from '../../../../services/members/memberApi.ts'
 import { getTransferReviews } from '../../../../services/students/transferApi.ts'
 import type { TeachingAssignments } from '../../../../types/teaching.ts'
 import type { TransferReviews, TransferStatus } from '../../../../types/transfer.ts'
+import { ownTimetable } from '../../../timetables/own/__tests__/fixtures.ts'
 import { noticeList, ownProfile } from '../../__tests__/memberFixtures.ts'
 import { myClasses, TENANT } from '../../classes/__tests__/fixtures.ts'
 import { buildFacultyNavigation } from '../../workspace/facultyNavigation.ts'
@@ -24,6 +26,7 @@ vi.mock('../../../auth/session/AuthProvider.tsx', async () => {
   return { useAuth: () => auth }
 })
 vi.mock('../../../../services/academics/myClassesApi.ts')
+vi.mock('../../../../services/academics/myTimetableApi.ts')
 vi.mock('../../../../services/academics/teachingApi.ts')
 vi.mock('../../../../services/members/memberApi.ts')
 vi.mock('../../../../services/students/transferApi.ts')
@@ -53,6 +56,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(getOwnProfile).mockResolvedValue(ownProfile())
   vi.mocked(getMyClasses).mockResolvedValue(myClasses())
+  vi.mocked(getMyTeachingTimetable).mockResolvedValue(ownTimetable({}, { institution_id: TENANT }))
   vi.mocked(getMemberNotices).mockResolvedValue(noticeList())
   vi.mocked(getTransferReviews).mockResolvedValue(transfers('submitted', 'under_review', 'approved'))
   vi.mocked(getTeachingAssignments).mockResolvedValue(teaching(true, false, false))

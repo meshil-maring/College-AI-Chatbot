@@ -6,6 +6,7 @@ import { AdminApiError } from '../../../services/admin/http.ts'
 import { myAttendanceKey } from '../attendance/myAttendanceQueries.ts'
 import { myMarksKey } from '../marks/myMarksQueries.ts'
 import { useAccessDenial } from '../shared/useAccessDenial.ts'
+import { myTimetableKey } from '../timetable/myTimetableQueries.ts'
 import { studentRegistrationKey, studentRegistrationOptions } from './registrationQueries.ts'
 
 export function useSemesterRegistration(identity: string, institutionId: string, token: string) {
@@ -28,9 +29,10 @@ export function useSemesterRegistration(identity: string, institutionId: string,
       },
       onSuccess: async () => {
         if (!alive.current) return
-        // Attendance and marks are listed by these subjects, so what was read before is not shown again.
+        // Classes, attendance and marks follow these subjects, so what was read before is not shown again.
         queryClient.removeQueries({ queryKey: myAttendanceKey(identity) })
         queryClient.removeQueries({ queryKey: myMarksKey(identity) })
+        queryClient.removeQueries({ queryKey: myTimetableKey(identity) })
         await queryClient.invalidateQueries({ queryKey: studentRegistrationKey(identity) })
       },
       onError: async (error) => {

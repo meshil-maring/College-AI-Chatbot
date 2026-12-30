@@ -1,13 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { queryClient } from '../../../lib/queryClient.ts'
 import type { ClassSectionDetails } from '../../../types/faculty/myClasses.ts'
+import { BUTTON_CLASS } from '../../admin/staff-faculty/StaffFacultyUI.tsx'
 import { EmptyBlock, SectionCard } from '../../student/shared/SectionState.tsx'
+import WorkspaceLink from '../../workspace/WorkspaceLink.tsx'
 import type { FacultySource } from '../shared/facultySource.ts'
 import ClassFacts from './ClassFacts.tsx'
 import { sectionTitle, termTitle } from './classLabels.ts'
 import ClassPageHeader from './ClassPageHeader.tsx'
 import { classSectionOptions } from './classQueries.ts'
 import ClassReadState from './ClassReadState.tsx'
+import { sectionTimetablePath } from './classRoutes.ts'
 import ClassTable from './tables/ClassTable.tsx'
 import StudentTable from './tables/StudentTable.tsx'
 
@@ -20,6 +23,14 @@ export default function ClassSectionPage({ source, sectionId }: { source: Facult
       <ClassPageHeader
         title={data ? sectionTitle(data) : 'Section'}
         description={data && `${data.program_name} · ${data.semester_name} · ${termTitle(data)}`}
+        actions={
+          // A term that has ended has no timetable to show.
+          data && data.period !== 'earlier' ? (
+            <WorkspaceLink href={sectionTimetablePath(sectionId)} className={BUTTON_CLASS}>
+              View timetable
+            </WorkspaceLink>
+          ) : null
+        }
       />
       {data ? <SectionDetails data={data} /> : <ClassReadState query={query} loading="Loading the section…" />}
     </>

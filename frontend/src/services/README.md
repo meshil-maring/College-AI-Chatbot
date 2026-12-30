@@ -51,6 +51,8 @@ are new endpoints, not the retired attendance client.
 `academics/classTimetablesApi.ts` reads and saves the college day, its holidays and the
 weekly timetable of a section, for administrators and Heads of Department. Every save sends
 the version that was read. Contracts live in `types/timetable/classTimetables.ts`.
+`academics/myTimetableApi.ts` reads one week of the signed-in student's or teacher's own
+classes and names no person (`types/timetable/ownTimetable.ts`).
 
 `members/memberApi.ts` reads the signed-in Faculty member's own employee profile
 (`types/faculty/ownProfile.ts`) and published notices. Both are read-only and name

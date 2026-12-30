@@ -4,8 +4,11 @@ import { queryClient } from '../../../../lib/queryClient.ts'
 import * as api from '../../../../services/academics/semesterRegistration.ts'
 import { getMyAttendance } from '../../../../services/academics/myAttendanceApi.ts'
 import { getMyMarks } from '../../../../services/academics/myMarksApi.ts'
+import { getMyTimetable } from '../../../../services/academics/myTimetableApi.ts'
+import { noTimetable } from '../../../timetables/own/__tests__/fixtures.ts'
 import AttendancePage from '../../attendance/AttendancePage.tsx'
 import MarksPage from '../../marks/MarksPage.tsx'
+import TimetablePage from '../../timetable/TimetablePage.tsx'
 import SemesterRegistrationPage from '../SemesterRegistrationPage.tsx'
 import { semesterFixture } from './registrationFixture.ts'
 
@@ -23,6 +26,7 @@ vi.mock('../../../auth/session/AuthProvider.tsx', () => ({ useAuth: () => auth }
 vi.mock('../../../../services/academics/semesterRegistration.ts')
 vi.mock('../../../../services/academics/myAttendanceApi.ts')
 vi.mock('../../../../services/academics/myMarksApi.ts')
+vi.mock('../../../../services/academics/myTimetableApi.ts')
 
 beforeEach(() => {
   queryClient.clear()
@@ -71,13 +75,14 @@ it('discards old choices and ignores a late completion after identity replacemen
 it.each([
   ['attendance', AttendancePage, vi.mocked(getMyAttendance)],
   ['marks', MarksPage, vi.mocked(getMyMarks)],
+  ['the timetable', TimetablePage, vi.mocked(getMyTimetable)],
 ])('has %s read again after registering, so the new subjects are listed', async (_what, Page, read) => {
-  const nothing = { institution_id: 'tenant-1', teacher_days: 7, minimum_percent: 75, subjects: [] }
-  read.mockResolvedValue(nothing)
+  const nothing = { teacher_days: 7, minimum_percent: 75, subjects: [] }
+  read.mockResolvedValue({ ...noTimetable({ needs_registration: true }), ...nothing })
   vi.mocked(api.completeMySemester).mockResolvedValue({ ...semesterFixture(), status: 'registered' })
   const openPage = async () => {
     const page = render(<Page />)
-    await screen.findByText(/You have no subjects yet/)
+    await screen.findByText(/You have (no subjects yet|not finished Semester Registration)/)
     page.unmount()
   }
   await openPage()

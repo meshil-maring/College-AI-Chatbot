@@ -1,5 +1,7 @@
 import type { TimetablePlace } from '../../timetables/timetablePlace.ts'
 
+/** The member's own classes; the other addresses are a Head's, who makes timetables. */
+export const MY_TIMETABLE_PATH = '/faculty/my-timetable'
 export const TIMETABLES_PATH = '/faculty/timetables'
 const COLLEGE_DAY_PATH = `${TIMETABLES_PATH}/periods`
 

@@ -22,12 +22,15 @@ vi.mock('../../../services/students/studentApi.ts', async (importActual) => ({
 vi.mock('../../../services/academics/semesterRegistration.ts', () => ({ getMySemesters: vi.fn() }))
 vi.mock('../../../services/students/transferApi.ts', () => ({ getMyTransfers: vi.fn() }))
 vi.mock('../../../services/academics/myAttendanceApi.ts')
+vi.mock('../../../services/academics/myTimetableApi.ts')
 
 import { getMyNotices } from '../../../services/students/studentApi.ts'
 import { getMyAttendance } from '../../../services/academics/myAttendanceApi.ts'
+import { getMyTimetable } from '../../../services/academics/myTimetableApi.ts'
 import { getMySemesters } from '../../../services/academics/semesterRegistration.ts'
 import { getMyTransfers } from '../../../services/students/transferApi.ts'
 import { EARLIER, LOW, myAttendance, NOT_HELD, subject, UPCOMING } from '../attendance/__tests__/attendanceFixtures.ts'
+import { ownTimetable } from '../../timetables/own/__tests__/fixtures.ts'
 import StudentDashboard from './StudentDashboard.tsx'
 import { pickCurrentSemester, termProgress } from './useDashboardData.ts'
 import type { StudentNavItem } from '../workspace/studentNavigation.ts'
@@ -55,6 +58,7 @@ const request = {
 const ALL_VIEWS: StudentNavItem[] = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'registration', label: 'Semester Registration' },
+  { key: 'timetable', label: 'My Timetable' },
   { key: 'attendance', label: 'Attendance' },
   { key: 'transfer-requests', label: 'Transfer Requests' },
   { key: 'notices', label: 'Notices' },
@@ -68,6 +72,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   auth.permissions = ['registration.own.read', 'transfers.read']
   vi.mocked(getMyAttendance).mockResolvedValue(ownAttendance())
+  vi.mocked(getMyTimetable).mockResolvedValue(ownTimetable({}, { institution_id: 'inst-1' }))
   vi.mocked(getMySemesters).mockResolvedValue({ institution_id: 'inst-1', items: [semester] })
   vi.mocked(getMyTransfers).mockResolvedValue({
     institution_id: 'inst-1',
@@ -120,19 +125,14 @@ describe('StudentDashboard', () => {
 
   it('labels widgets without a backend API as coming soon', async () => {
     render(<StudentDashboard navigation={ALL_VIEWS} onNavigate={vi.fn()} />)
-    for (const name of ['CGPA', "Today's Schedule", 'Upcoming Deadlines'])
+    for (const name of ['CGPA', 'Upcoming Deadlines'])
       expect(within(region(name)).getByText('Coming soon')).toBeInTheDocument()
     const deadlinesLink = within(screen.getByRole('region', { name: 'Upcoming Deadlines' })).getByRole('button', {
       name: 'View all',
     })
     expect(deadlinesLink).toBeDisabled()
     expect(deadlinesLink).toHaveAttribute('title', 'Coming soon')
-    const scheduleLink = within(screen.getByRole('region', { name: "Today's Schedule" })).getByRole('button', {
-      name: 'View full schedule',
-    })
-    expect(scheduleLink).toBeDisabled()
-    expect(scheduleLink).toHaveAttribute('title', 'Coming soon')
-    for (const name of ['Attendance', 'Subject Attendance'])
+    for (const name of ['Attendance', 'Subject Attendance', 'Today’s Classes'])
       expect(within(region(name)).queryByText('Coming soon')).not.toBeInTheDocument()
   })
 
@@ -143,7 +143,9 @@ describe('StudentDashboard', () => {
     expect(screen.getByText('Requests are unavailable for this account.')).toBeInTheDocument()
     expect(screen.getByText('Attendance is unavailable for this account.')).toBeInTheDocument()
     expect(region('Attendance')).toHaveTextContent('AttendanceNot available')
+    expect(screen.getByText('Your timetable is unavailable for this account.')).toBeInTheDocument()
     expect(getMyAttendance).not.toHaveBeenCalled()
+    expect(getMyTimetable).not.toHaveBeenCalled()
     expect(getMySemesters).not.toHaveBeenCalled()
     expect(getMyTransfers).not.toHaveBeenCalled()
     expect(getMyNotices).not.toHaveBeenCalled()

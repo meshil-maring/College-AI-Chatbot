@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient } from '../../../../lib/queryClient.ts'
 import { getMyClasses } from '../../../../services/academics/myClassesApi.ts'
+import { getMyTeachingTimetable } from '../../../../services/academics/myTimetableApi.ts'
 import { getMemberNotices, getOwnProfile } from '../../../../services/members/memberApi.ts'
+import { ownClass, ownTimetable } from '../../../timetables/own/__tests__/fixtures.ts'
 import { notice, noticeList, ownProfile } from '../../__tests__/memberFixtures.ts'
 import { myClasses, OFFERING, SECTION, section, taught, TENANT } from '../../classes/__tests__/fixtures.ts'
 import { buildFacultyNavigation } from '../../workspace/facultyNavigation.ts'
@@ -17,6 +19,7 @@ const auth = vi.hoisted(() => ({
 }))
 vi.mock('../../../auth/session/AuthProvider.tsx', () => ({ useAuth: () => auth }))
 vi.mock('../../../../services/academics/myClassesApi.ts')
+vi.mock('../../../../services/academics/myTimetableApi.ts')
 vi.mock('../../../../services/members/memberApi.ts')
 
 const GRANTS = ['profile.own.read', 'students.read', 'notices.read']
@@ -40,6 +43,7 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/faculty/dashboard')
   vi.mocked(getOwnProfile).mockResolvedValue(ownProfile())
   vi.mocked(getMyClasses).mockResolvedValue(myClasses({ teaching: [taught()] }))
+  vi.mocked(getMyTeachingTimetable).mockResolvedValue(ownTimetable({}, { institution_id: TENANT }))
   vi.mocked(getMemberNotices).mockResolvedValue(noticeList(notice('Holiday')))
 })
 
@@ -59,7 +63,8 @@ describe('the faculty dashboard', () => {
     ])
     expect(await within(card('Recent notices')).findAllByRole('listitem')).toHaveLength(3)
     expect(screen.queryByText('Four')).not.toBeInTheDocument()
-    expect(partNames()).toEqual(['Designation', 'You teach', 'Class In-Charge', 'Your classes', 'Recent notices'])
+    const cards = ['Designation', 'You teach', 'Class In-Charge']
+    expect(partNames()).toEqual([...cards, 'Today’s classes', 'Your classes', 'Recent notices'])
   })
 
   it('opens the full pages and a class from its own address', async () => {
@@ -69,6 +74,28 @@ describe('the faculty dashboard', () => {
     expect(onNavigate.mock.calls).toEqual([['classes'], ['notices']])
     await userEvent.click(await screen.findByRole('link', { name: /^Programming/ }))
     expect(window.location.pathname).toBe(`/faculty/classes/${OFFERING}`)
+  })
+
+  it('shows today’s classes, each with the way to its attendance, and leads to the whole week', async () => {
+    const classes = { 3: [ownClass('Maths', ['p1'], { room: '204' })], 4: [ownClass('Physics', ['p1'])] }
+    vi.mocked(getMyTeachingTimetable).mockResolvedValue(ownTimetable(classes, { institution_id: TENANT }))
+    open()
+    const today = within(card('Today’s classes'))
+    expect((await today.findAllByRole('listitem')).map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^9:00.*Maths \(MAT\)CSE 2026 · Section ARoom204Mark attendance$/),
+    ])
+    expect(getMyTeachingTimetable).toHaveBeenCalledExactlyOnceWith('jwt-1', null, expect.any(AbortSignal))
+    await userEvent.click(today.getByRole('button', { name: 'View week' }))
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith('my-timetable')
+  })
+
+  it('keeps the other parts when the timetable cannot be read, and tries again', async () => {
+    vi.mocked(getMyTeachingTimetable).mockRejectedValueOnce(new Error('offline'))
+    open()
+    expect(await within(card('Today’s classes')).findByRole('alert')).toHaveTextContent('offline')
+    expect(await classRows()).toHaveLength(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('You have no classes today.')).toBeInTheDocument()
   })
 
   it('counts only running classes as taught and explains the rest', async () => {
@@ -160,6 +187,7 @@ describe('the faculty dashboard', () => {
     expect(await screen.findByText('Assistant Professor')).toBeInTheDocument()
     expect(partNames()).toEqual(['Designation'])
     expect(getMyClasses).not.toHaveBeenCalled()
+    expect(getMyTeachingTimetable).not.toHaveBeenCalled()
     expect(getMemberNotices).not.toHaveBeenCalled()
   })
 

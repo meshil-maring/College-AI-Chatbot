@@ -6,8 +6,10 @@ import NewAssessmentPage from '../marks/details/NewAssessmentPage.tsx'
 import AssessmentPage from '../marks/entry/AssessmentPage.tsx'
 import ClassMarksPage from '../marks/overview/ClassMarksPage.tsx'
 import { useFacultySource } from '../shared/facultySource.ts'
+import SectionTimetablePage from '../../timetables/week/SectionTimetablePage.tsx'
+import { headTimetablePlace } from '../timetables/timetableRoutes.ts'
 import ClassPage from './ClassPage.tsx'
-import { resolveClassRoute } from './classRoutes.ts'
+import { classSectionPath, resolveClassRoute } from './classRoutes.ts'
 import ClassSectionPage from './ClassSectionPage.tsx'
 import MyClassesPage from './MyClassesPage.tsx'
 
@@ -21,6 +23,12 @@ export default function FacultyClasses() {
   if (route.page === 'list') return <MyClassesPage key={source.scope} source={source} />
   const key = `${source.scope}:${route.id}`
   if (route.page === 'section') return <ClassSectionPage key={key} source={source} sectionId={route.id} />
+  if (route.page === 'section-timetable') {
+    const back = { href: classSectionPath(route.id), label: 'Section' }
+    return (
+      <SectionTimetablePage key={key} source={source} place={headTimetablePlace} sectionId={route.id} back={back} />
+    )
+  }
   if (route.page === 'attendance') return <ClassRegisterPage key={key} source={source} offeringId={route.id} />
   if (route.page === 'mark') return <MarkClassPage key={key} source={source} offeringId={route.id} />
   if (route.page === 'marked') {

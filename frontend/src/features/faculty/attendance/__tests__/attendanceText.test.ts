@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { missingMarks } from '../../shared/studentNames.ts'
-import { accessNote, addDays, attendanceSubject, changeNote, notListed } from '../attendanceText.ts'
+import { accessNote, attendanceSubject, changeNote, notListed } from '../attendanceText.ts'
 import { markedClass, register } from './fixtures.ts'
 
 const people = (...names: string[]) => names.map((name) => ({ name }))
@@ -11,12 +11,6 @@ describe('attendance wording', () => {
     expect(attendanceSubject(register())).toBe(
       'Programming (CS101) · CSE 2026 · Section A · Semester 1 · Odd Term 2026-27',
     )
-  })
-
-  it('counts days across months, years and clock changes', () => {
-    expect(addDays('2026-12-28', 7)).toBe('2027-01-04')
-    expect(addDays('2028-02-25', 7)).toBe('2028-03-03')
-    expect(addDays('2026-03-28', 7)).toBe('2026-04-04')
   })
 
   it('tells a Head when a term that has not started can be marked', () => {

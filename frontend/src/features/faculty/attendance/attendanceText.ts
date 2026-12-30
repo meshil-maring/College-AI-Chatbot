@@ -1,3 +1,4 @@
+import { addDays } from '../../../lib/days.ts'
 import type { AttendanceClass, ClassHeld, MarkedClass } from '../../../types/attendance.ts'
 import { formatDay } from '../../teaching/teachingLabels.ts'
 import { classPlacement } from '../classes/classLabels.ts'
@@ -6,13 +7,6 @@ import { someNames } from '../shared/studentNames.ts'
 /** "Programming (CS101) · CSE 2026 · Section A · Semester 1 · Odd Term 2026-27" */
 export const attendanceSubject = (item: AttendanceClass) =>
   `${item.subject_name} (${item.subject_code}) · ${classPlacement(item)}`
-
-/** Adds days to a calendar date without a time zone shifting it. */
-export function addDays(day: string, count: number) {
-  const date = new Date(`${day}T00:00:00Z`)
-  date.setUTCDate(date.getUTCDate() + count)
-  return date.toISOString().slice(0, 10)
-}
 
 /** What the viewer may do with this class's attendance, in one sentence. */
 export function accessNote(item: AttendanceClass) {

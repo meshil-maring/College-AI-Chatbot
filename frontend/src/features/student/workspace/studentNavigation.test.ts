@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { STUDENT_NAV_ITEMS, buildStudentNavigation } from './studentNavigation.ts'
 
 describe('student navigation', () => {
-  it('includes registration, attendance and marks alongside account and institution information', () => {
+  it('includes registration, timetable, attendance and marks alongside account and institution information', () => {
     expect(STUDENT_NAV_ITEMS.map((item) => item.key)).toEqual([
       'dashboard',
       'profile',
       'registration',
+      'timetable',
       'attendance',
       'marks',
       'transfer-requests',
@@ -32,9 +33,10 @@ describe('student navigation', () => {
     ])
     expect(buildStudentNavigation('staff', ['profile.own.read']).map((item) => item.key)).toEqual(['profile'])
   })
-  it('shows registration, and the attendance and marks that follow from it, only to students with the current read grant', () => {
+  it('shows registration, and the timetable, attendance and marks that follow from it, only to students with the current read grant', () => {
     expect(buildStudentNavigation('student', ['registration.own.read']).map((item) => item.key)).toEqual([
       'registration',
+      'timetable',
       'attendance',
       'marks',
     ])

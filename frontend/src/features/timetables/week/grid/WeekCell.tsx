@@ -1,7 +1,8 @@
-import { MapPin, Plus, TriangleAlert } from 'lucide-react'
+import { Plus, TriangleAlert } from 'lucide-react'
 import type { SectionTimetable, TimetableEntry } from '../../../../types/timetable/classTimetables.ts'
 import { classText, teacherText } from '../../timetableText.ts'
 import { isAvailable, type PeriodPlace } from '../weekModel.ts'
+import RoomLabel from './RoomLabel.tsx'
 
 /** A clash stops publishing; a warning only asks to look again. */
 export type CellMark = 'clash' | 'warning'
@@ -37,13 +38,7 @@ export default function WeekCell({
         ) : (
           <span className="block text-xs font-semibold text-danger">No longer available</span>
         )}
-        {entry.room ? (
-          <span className="flex items-start gap-1 text-xs text-muted">
-            <MapPin aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
-            <span className="sr-only">Room</span>
-            <span className="min-w-0 break-words">{entry.room}</span>
-          </span>
-        ) : null}
+        {entry.room ? <RoomLabel room={entry.room} /> : null}
         {entry.for_group ? <span className="block text-xs text-muted">Part of the section</span> : null}
       </span>
     )

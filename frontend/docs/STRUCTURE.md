@@ -28,20 +28,20 @@ It includes TypeScript recipes and an adoption checklist for new and migrated pa
 | `src/features/learning-resources/`         | Shared admin/faculty/staff library, audience/upload drafts and admin review |
 | `src/features/transfers/`                  | Shared transfer labels/summary and the admin + HOD transfer review queue    |
 | `src/features/teaching/`                   | Shared admin + HOD teaching assignments and cross-department approvals      |
-| `src/features/timetables/`                 | Shared admin + HOD period times, holidays and weekly section timetables     |
+| `src/features/timetables/`                 | Period times, holidays, section timetables, and one's own week and today    |
 | `src/features/attendance/`                 | Attendance wording, marks and share shown to both faculty and students      |
 | `src/features/marks/`                      | How a mark and its kind are shown to both faculty and students              |
 | `src/features/auth/`                       | Session, sign-in, password, registration and server-grant helpers           |
 | `src/features/admin/`                      | Institution account administration, approvals and knowledge management      |
 | `src/features/staff/`                      | Staff identity, student account approvals and chat                          |
-| `src/features/faculty/`                    | Faculty dashboard, profile, My Classes (attendance, marks), notices, chat   |
-| `src/features/student/`                    | Identity/approval gate, dashboard, own attendance and marks, notices, chat  |
+| `src/features/faculty/`                    | Faculty dashboard, profile, My Classes, own timetable, notices, chat        |
+| `src/features/student/`                    | Approval gate, dashboard, own timetable, attendance, marks, notices, chat   |
 | `src/features/students/`                   | Shared account-approval UI and retained inactive roster source              |
 | `src/features/superAdmin/`                 | Institution and administrator lifecycle                                     |
 | `src/features/publicChat/`                 | Institution public chat and history storage                                 |
 | `src/services/`                            | Domain API clients and session-expiry events                                |
 | `src/types/`                               | Backend request/response contracts                                          |
-| `src/hooks/`, `src/lib/`, `src/providers/` | Shared query, navigation and providers                                      |
+| `src/hooks/`, `src/lib/`, `src/providers/` | Shared query, navigation, calendar dates and providers                      |
 | `src/lib/notifications/`                   | Toast notification service; its Toaster is `providers/NotificationProvider` |
 | `src/test/`, workflow `__tests__/`         | Test setup and fixtures                                                     |
 

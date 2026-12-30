@@ -20,6 +20,7 @@ vi.mock('../../auth/session/AuthProvider.tsx', () => ({
 vi.mock('../../../services/academics/myMarksApi.ts')
 vi.mock('../../../services/academics/myAttendanceApi.ts', () => ({ getMyAttendance: () => new Promise(() => {}) }))
 vi.mock('../../../services/academics/semesterRegistration.ts', () => ({ getMySemesters: () => new Promise(() => {}) }))
+vi.mock('../../../services/academics/myTimetableApi.ts', () => ({ getMyTimetable: () => new Promise(() => {}) }))
 
 const read = vi.mocked(getMyMarks)
 const panel = () => within(screen.getByRole('region', { name: 'Latest Marks' }))

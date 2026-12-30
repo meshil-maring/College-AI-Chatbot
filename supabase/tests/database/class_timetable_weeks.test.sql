@@ -5,7 +5,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET LOCAL search_path = public, extensions;
-SELECT plan(45);
+SELECT plan(47);
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
 \ir ../fixtures/college.psql
@@ -58,6 +58,14 @@ SELECT is((SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(pg_temp.week('a
 SELECT is(pg_temp.holiday('admin', 'Founders Day', 8, 9), 'added', 'a holiday is added');
 SELECT is(pg_temp.on_day('asha', 8) || ', ' || pg_temp.on_day('teacher', 8) || ', ' || pg_temp.on_day('asha', 1),
           'Founders Day, Founders Day, PROG 09:00-11:00 Lab-1; PROG 11:15-12:15 Lab-1; CALC 12:15-13:15', 'there are no classes on it, and only on it');
+
+-- One class of two sections, whose IDs are in the other order
+INSERT INTO teaching_assignments (institution_id, academic_offering_id, faculty_user_id, department_id, status, needs_approval, starts_on, requested_by)
+VALUES (pg_temp.id('college'), pg_temp.id('b_prog'), pg_temp.id('teacher'), pg_temp.id('cse'), 'active', false, current_date - 10, pg_temp.id('admin'));
+SELECT is(pg_temp.save('hodcse', 'sec_b', 0, 1, 'b_prog 1 P1 Lab-1, b_prog 1 P2 Lab-1') || ', ' || pg_temp.publish('hodcse', 'sec_b', 1), 'version 1, version 2', 'two sections share a class');
+SELECT is((SELECT array_agg(c ->> 'section_name') FROM jsonb_array_elements(pg_temp.week('teacher', 1) -> 'days') d, jsonb_array_elements(d -> 'classes') c
+           WHERE (d ->> 'day')::date = current_date + 1 AND c ->> 'starts_at' = '09:00'), ARRAY['Section A', 'Section B'], 'and their teacher reads them in order');
+DELETE FROM teaching_assignments WHERE academic_offering_id = pg_temp.id('b_prog') AND faculty_user_id = pg_temp.id('teacher');
 
 -- Taking a period away later leaves the weeks that used it as they were
 UPDATE class_timetables SET starts_on = current_date - 14 WHERE starts_on = current_date + 1;

@@ -18,15 +18,21 @@ import PublishedTimetable, { timetableTitle } from './PublishedTimetable.tsx'
 import { useWeekEdit } from './useWeekEdit.ts'
 import { suggestedStart } from './weekModel.ts'
 
-/** One section's weekly timetable: the one in use, a later one, and the draft of the next. */
+/**
+ * One section's weekly timetable: the one in use, a later one, and the draft of the next.
+ * Its Class In-Charge reads the published ones here.
+ */
 export default function SectionTimetablePage({
   source,
   place,
   sectionId,
+  back = { href: place.sections, label: 'Timetables' },
 }: {
   source: FacultySource
   place: TimetablePlace
   sectionId: string
+  /** The page it was opened from, when that is not the list of timetables. */
+  back?: { href: string; label: string }
 }) {
   const query = useQuery(sectionTimetableOptions(source, sectionId), queryClient)
   const data = query.isError ? undefined : query.data
@@ -39,7 +45,7 @@ export default function SectionTimetablePage({
           data &&
           `${data.program_name} · ${data.semester_name} · ${termTitle(data)}, ${formatDay(data.term_starts_on)} to ${formatDay(data.term_ends_on)}`
         }
-        back={{ href: place.sections, label: 'Timetables' }}
+        back={back}
       />
       {data ? (
         <Timetables source={source} place={place} data={data} />
@@ -60,7 +66,7 @@ function Timetables({ source, place, data }: { source: FacultySource; place: Tim
   const changes = useDraftChanges(source, data, edit)
   const [asked, setAsked] = useState<string | null>(null)
 
-  if (data.schedule_version === 0) return <NoPeriodTimes place={place} />
+  if (data.can_change && data.schedule_version === 0) return <NoPeriodTimes place={place} />
   const isMaking = data.can_change && (edit.value !== null || !published.length)
   const views = [
     ...published.map((timetable) => ({ key: timetable.timetable_id, label: timetableTitle(timetable) })),

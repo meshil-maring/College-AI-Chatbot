@@ -20,6 +20,7 @@ import type { FacultyNavItem, FacultyView } from '../workspace/facultyNavigation
 import ClassesPanel from './ClassesPanel.tsx'
 import DecisionsPanel from './DecisionsPanel.tsx'
 import FacultyStats from './FacultyStats.tsx'
+import TodayPanel from './TodayPanel.tsx'
 import { useWaitingDecisions } from './useWaitingDecisions.ts'
 
 interface Props {
@@ -56,7 +57,12 @@ function Dashboard({ source, navigation, onNavigate }: Props & { source: Faculty
       />
       <FacultyStats profile={profile} classes={can('classes') ? classes : null} decisions={isHead ? decisions : null} />
       <div className="grid items-start gap-5 lg:grid-cols-2">
-        {can('classes') ? <ClassesPanel query={classes} onViewAll={() => onNavigate('classes')} /> : null}
+        {can('classes') ? (
+          <div className="min-w-0 space-y-5">
+            <TodayPanel source={source} onViewWeek={() => onNavigate('my-timetable')} />
+            <ClassesPanel query={classes} onViewAll={() => onNavigate('classes')} />
+          </div>
+        ) : null}
         <div className="min-w-0 space-y-5">
           {isHead ? (
             <DecisionsPanel

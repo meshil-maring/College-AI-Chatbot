@@ -8,6 +8,7 @@ import {
   markedClassPath,
   newAssessmentPath,
   resolveClassRoute,
+  sectionTimetablePath,
   subjectClassPath,
 } from '../classRoutes.ts'
 import { OFFERING, SECTION } from './fixtures.ts'
@@ -18,6 +19,8 @@ describe('My Classes addresses', () => {
     expect(resolveClassRoute('/faculty/classes/')).toEqual({ page: 'list' })
     expect(resolveClassRoute(subjectClassPath(OFFERING))).toEqual({ page: 'class', id: OFFERING })
     expect(resolveClassRoute(`${classSectionPath(SECTION)}/`)).toEqual({ page: 'section', id: SECTION })
+    const timetable = { page: 'section-timetable', id: SECTION }
+    expect(resolveClassRoute(`${sectionTimetablePath(SECTION.toUpperCase())}/`)).toEqual(timetable)
   })
 
   it('opens the attendance of a class, a new class to mark and one already marked', () => {
@@ -52,6 +55,7 @@ describe('My Classes addresses', () => {
     `/faculty/classes/${OFFERING}/marks/unknown`,
     `/faculty/classes/${OFFERING}/marks/new/${SECTION}`,
     `/faculty/classes/sections/${SECTION}/marks`,
+    `/faculty/classes/${OFFERING}/timetable`,
     '/faculty/marks',
     `/faculty/classes/sections/${SECTION}/attendance`,
     `/faculty/classes/students/${OFFERING}`,

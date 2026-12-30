@@ -61,6 +61,15 @@ sections. Select a clash to open its period.
 Select **Publish** and confirm. Teachers and students then see their own classes from
 the start day.
 
+| Who | Where they see it | What they see |
+| --- | --- | --- |
+| Teacher | **My Timetable**, and **Today's classes** on the dashboard | The classes they teach. Today's classes have a **Mark attendance** link. |
+| Student | **My Timetable**, and **Today's Classes** on the dashboard | The classes of the subjects they registered for. |
+| Class In-Charge | **My Classes**, open the section, **View timetable** | The whole timetable of their section, to read only. |
+
+A student who has not finished **Semester Registration** sees no classes yet. Attendance
+does not need a timetable: a teacher can also mark a class that is not in it.
+
 To change it later, open the section and select **Change this timetable**. This makes a
 new draft with its own start day. The timetable in use stays until that day. One that has
 not begun can still be taken back with **Withdraw**.
@@ -72,6 +81,7 @@ not begun can still be taken back with **Withdraw**.
 | "Period times come first" | The working days and period times are not set. | An administrator sets them under **Period times and holidays**. |
 | "Teacher not assigned yet" | Nobody is assigned to teach this subject in this section. | Assign a teacher under **Teaching**. The timetable shows them at once. |
 | "Someone else changed this after you started" | Another person saved the same timetable meanwhile. | See their version, or keep yours. |
+| A teacher does not see a class | They are not assigned to teach that subject in that section, or their assignment starts later. | Check the assignment under **Teaching**. |
 | Clashes on a published timetable | A teacher was assigned after it was published. | Select **Change this timetable**, fix them and publish again. |
 
 Next: [Rules and troubleshooting →](rules-and-troubleshooting.md)

@@ -1,3 +1,4 @@
+import { addDays, weekStart } from '../../../lib/days.ts'
 import type {
   CollegeDay,
   CollegePeriod,
@@ -60,12 +61,6 @@ export function startDays(data: Pick<SectionTimetable, 'today' | 'term_starts_on
   return { first, last: data.term_ends_on }
 }
 
-const DAY = 86_400_000
-function nextMonday(day: string) {
-  const date = new Date(`${day}T00:00:00Z`)
-  return new Date(date.getTime() + ((8 - date.getUTCDay()) % 7 || 7) * DAY).toISOString().slice(0, 10)
-}
-
 /**
  * The start day offered first. A new version of a timetable in use starts next Monday,
  * so nobody's classes move today; one that has not begun is replaced on its own day.
@@ -73,7 +68,7 @@ function nextMonday(day: string) {
 export function suggestedStart(data: SectionTimetable, from?: Timetable) {
   const { first, last } = startDays(data)
   if (from?.status === 'upcoming') return from.starts_on
-  const monday = nextMonday(data.today)
+  const monday = addDays(weekStart(data.today), 7)
   const isInUse = data.timetables.some((timetable) => timetable.status === 'current')
   return isInUse && monday <= last ? monday : first
 }

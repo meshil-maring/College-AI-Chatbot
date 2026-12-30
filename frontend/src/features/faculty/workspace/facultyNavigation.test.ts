@@ -11,6 +11,7 @@ describe('faculty navigation', () => {
       'dashboard',
       'profile',
       'classes',
+      'my-timetable',
       'notices',
       'resources',
       'transfers',
@@ -36,7 +37,7 @@ describe('faculty navigation', () => {
   it('ignores retired teaching grants and gives each page its own grant', () => {
     expect(keysFor(['attendance.read', 'faculty.assignments.manage'])).toEqual([])
     expect(keysFor(['profile.own.read'])).toEqual(['dashboard', 'profile'])
-    expect(keysFor(['students.read'])).toEqual(['classes'])
+    expect(keysFor(['students.read'])).toEqual(['classes', 'my-timetable'])
     expect(keysFor(['notices.read'])).toEqual(['notices'])
     expect(keysFor(['ai.chat'])).toEqual(['assistant'])
   })

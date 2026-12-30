@@ -1,7 +1,7 @@
 /**
  * Server state behind the student dashboard.
  *
- * Reuses the semester-registration, transfer, attendance and marks query factories so
+ * Reuses the semester-registration, transfer, attendance, marks and timetable query factories so
  * the dashboard shares one cache entry with the full pages it links to. Each read
  * runs only when the student holds the matching grant; the server still
  * enforces every permission and tenant rule.
@@ -20,6 +20,7 @@ import { studentRegistrationOptions } from '../registration/registrationQueries.
 import { subjectTerms } from '../shared/subjectTerms.ts'
 import { useAccessDenial } from '../shared/useAccessDenial.ts'
 import { useStudentSource } from '../shared/useStudentSource.ts'
+import { myTimetableOptions } from '../timetable/myTimetableQueries.ts'
 import { studentTransfersOptions } from '../transfer/useStudentTransfers.ts'
 import type { StudentView } from '../workspace/studentNavigation.ts'
 
@@ -90,10 +91,12 @@ export function useDashboardData(can: (view: StudentView) => boolean) {
   )
   const attendance = useQuery({ ...myAttendanceOptions(source), enabled: mayRead('attendance') }, queryClient)
   const marks = useQuery({ ...myMarksOptions(source), enabled: mayRead('marks') }, queryClient)
+  const week = useQuery({ ...myTimetableOptions(source, null), enabled: mayRead('timetable') }, queryClient)
   useAccessDenial(semesters.error)
   useAccessDenial(transfers.error)
   useAccessDenial(attendance.error)
   useAccessDenial(marks.error)
+  useAccessDenial(week.error)
 
   const semester = semesters.data ? pickCurrentSemester(semesters.data.items) : null
   const open: TransferRequest[] = (transfers.data?.requests ?? []).filter((item) => isOpenTransfer(item.status))
@@ -107,5 +110,6 @@ export function useDashboardData(can: (view: StudentView) => boolean) {
     openTransfers: toRead(mayRead('transfer-requests'), transfers, open),
     attendance: toRead(mayRead('attendance'), attendance, shown),
     marks: toRead(mayRead('marks'), marks, latest),
+    week: toRead(mayRead('timetable'), week, week.data ?? null),
   }
 }

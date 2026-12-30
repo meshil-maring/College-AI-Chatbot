@@ -7,7 +7,8 @@ check shows `/faculty/teaching`, the shared `features/teaching/` page where a He
 assigns teaching in their departments and approves or rejects requests for Faculty
 from other departments to teach their subjects. It also shows `/faculty/timetables`, where
 a Head makes the weekly timetables of their department's sections with the shared
-[timetable pages](../timetables/README.md); `timetables/` here holds only their addresses.
+[timetable pages](../timetables/README.md). `timetables/` here holds their addresses, and
+My Timetable: every teacher's own week at `/faculty/my-timetable` (`students.read`).
 
 `workspace/FacultyShell.tsx` composes the dashboard, employee profile, My Classes, notices,
 shared Learning Resources and shared chatbot. `facultyRoutes.ts` owns direct
@@ -24,6 +25,9 @@ keeps its other parts when one read fails. A count that could not be read is sho
 "Unable to load", never as 0. `useWaitingDecisions.ts` counts the transfers and teaching
 requests a Head of Department may decide now; nothing is requested for anyone else.
 Only classes that are running now count under "You teach".
+`TodayPanel.tsx` lists today's classes from the published timetables, each with a link to mark
+its attendance. The link is a shortcut: attendance never needs a timetable, so "Your classes"
+keeps its own.
 
 `profile/FacultyProfile.tsx` shows the employee profile that administrators keep, with the
 member's current responsibilities. It is read-only. Until the `20261212020000` migration is
@@ -52,7 +56,8 @@ A class waiting for approval, or with a later start date, is listed but does not
 Students placed in the section who have not finished semester registration are shown as
 "Not registered yet". A student who left after registering stays listed with their status
 but is not counted. Classes from earlier terms stay behind **Show earlier terms**.
-Lists show name, register number, university roll number, email and status.
+Lists show name, register number, university roll number, email and status. A section also
+opens its published timetable, which its Class In-Charge can only read.
 
 `classQueries.ts` owns the cached reads. Keys hold the signed-in identity, never the
 token, and a result for another institution is refused. Teaching and transfer writes call

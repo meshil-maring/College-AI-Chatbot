@@ -62,7 +62,8 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
             SELECT jsonb_agg(jsonb_build_object('day', w.day, 'weekday', w.weekday, 'holiday', h.name,
                 'is_working_day', w.weekday = ANY (COALESCE(c.working_days, '{}')),
                 'classes', COALESCE((
-                    SELECT jsonb_agg(k.class ORDER BY k.starts_at, k.class ->> 'subject_code', k.class ->> 'academic_offering_id')
+                    SELECT jsonb_agg(k.class ORDER BY k.starts_at, k.class ->> 'subject_code', k.class ->> 'section_name',
+                                                 k.class ->> 'academic_offering_id')
                     FROM classes k WHERE k.day = w.day), '[]'::jsonb)) ORDER BY w.day)
             FROM week w LEFT JOIN holidays h ON h.day = w.day
             LEFT JOIN public.college_schedules c ON c.institution_id = p_tenant));

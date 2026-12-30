@@ -1,6 +1,8 @@
 import type { SectionTimetable, TimetableClash, TimetableEntry } from '../../../../types/timetable/classTimetables.ts'
-import { clockTime, periodTimes, weekdayName } from '../../timetableText.ts'
+import { clockTime, weekdayName } from '../../timetableText.ts'
 import { classesAt, classPeriods, type PeriodPlace } from '../weekModel.ts'
+import BreakTimes from './BreakTimes.tsx'
+import PeriodHeadings from './PeriodHeadings.tsx'
 import WeekCell, { type CellMark } from './WeekCell.tsx'
 
 function markAt(clashes: readonly TimetableClash[], place: PeriodPlace): CellMark | null {
@@ -30,7 +32,6 @@ export default function WeekTable({
   onOpen?: (place: PeriodPlace) => void
 }) {
   const periods = classPeriods(data)
-  const breaks = data.periods.filter((period) => period.is_break)
   return (
     <div className="space-y-2">
       <div
@@ -40,19 +41,7 @@ export default function WeekTable({
         className="ui-card-table-region overflow-x-auto rounded-lg border border-line"
       >
         <table className="ui-card-table w-full table-fixed text-left text-sm">
-          <thead className="bg-raised text-xs text-muted">
-            <tr>
-              <th scope="col" className="w-28 px-3 py-3 font-medium">
-                Day
-              </th>
-              {periods.map((period) => (
-                <th key={period.period_id} scope="col" className="w-32 px-2 py-3 align-bottom font-medium">
-                  <span className="block break-words text-content">{period.name}</span>
-                  <span className="block font-normal">{periodTimes(period)}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <PeriodHeadings periods={periods} />
           <tbody className="divide-y divide-line">
             {data.working_days.map((weekday) => (
               <tr key={weekday}>
@@ -87,11 +76,7 @@ export default function WeekTable({
           </tbody>
         </table>
       </div>
-      {breaks.length ? (
-        <p className="text-xs text-muted">
-          Breaks: {breaks.map((period) => `${period.name}, ${periodTimes(period)}`).join(' · ')}
-        </p>
-      ) : null}
+      <BreakTimes periods={data.periods} />
     </div>
   )
 }

@@ -5,7 +5,9 @@ import {
   getSectionTimetable,
   getTimetableSections,
 } from '../../services/academics/classTimetablesApi.ts'
+import { getMyTeachingTimetable } from '../../services/academics/myTimetableApi.ts'
 import { verified, type FacultySource } from '../faculty/shared/facultySource.ts'
+import { isFromAnotherDay } from './own/ownWeek.ts'
 
 const REFUSAL = 'Timetables are unavailable for this institution.'
 /**
@@ -30,6 +32,16 @@ export function timetableSectionsOptions(source: FacultySource) {
     ...POLICY,
     queryKey: [...timetablesKey(source), 'sections'],
     queryFn: async ({ signal }) => verified(await getTimetableSections(source.token, signal), source, REFUSAL),
+  })
+}
+
+/** The classes the member teaches in the week of a day, or this week. The dashboard and the page share this week. */
+export function teachingWeekOptions(source: FacultySource, day: string | null) {
+  return queryOptions({
+    ...POLICY,
+    refetchOnWindowFocus: isFromAnotherDay,
+    queryKey: [...timetablesKey(source), 'teaching', day ?? 'this-week'],
+    queryFn: async ({ signal }) => verified(await getMyTeachingTimetable(source.token, day, signal), source, REFUSAL),
   })
 }
 

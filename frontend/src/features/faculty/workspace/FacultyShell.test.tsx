@@ -76,13 +76,14 @@ describe('faculty identity workspace', () => {
       within(nav)
         .getAllByRole('button')
         .map((item) => item.textContent),
-    ).toEqual(['Dashboard', 'Profile', 'My Classes', 'Notices', 'Learning Resources', 'AI Assistant'])
+    ).toEqual(['Dashboard', 'Profile', 'My Classes', 'My Timetable', 'Notices', 'Learning Resources', 'AI Assistant'])
     expect(screen.getByRole('button', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
     // The transfer check stays pending here, so the Head of Department pages and reads stay away.
     expect(requested()).toEqual([
       '/v1/members/me/notices?limit=20',
       '/v1/members/me/profile',
       '/v1/my-classes',
+      '/v1/my-timetable/teaching',
       '/v1/transfer-reviews?status=open',
     ])
   })
@@ -105,12 +106,21 @@ describe('faculty identity workspace', () => {
     expect(heading('My Classes')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'My Classes' })).toHaveAttribute('aria-current', 'page')
   })
-  it('keeps a class link closed to faculty who may not read students', () => {
+  it('opens My Timetable from the menu and from its address', async () => {
+    const { unmount } = render(<FacultyShell />)
+    await userEvent.click(screen.getByRole('button', { name: 'My Timetable' }))
+    expect(window.location.pathname).toBe('/faculty/my-timetable')
+    unmount()
+    render(<FacultyShell />)
+    expect(heading('My Timetable')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'My Timetable' })).toHaveAttribute('aria-current', 'page')
+  })
+  it.each(['classes', 'my-timetable'])('keeps /faculty/%s closed to faculty who may not read students', (page) => {
     authState.user = { ...FACULTY_USER, effective_permissions: ['profile.own.read'] }
-    window.history.replaceState({}, '', '/faculty/classes')
+    window.history.replaceState({}, '', `/faculty/${page}`)
     render(<FacultyShell />)
     expect(heading(/^Good /)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'My Classes' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^My / })).not.toBeInTheDocument()
     expect(requested()).toEqual(['/v1/members/me/profile', '/v1/transfer-reviews?status=open'])
   })
   it('does not restore a removed academic route', () => {

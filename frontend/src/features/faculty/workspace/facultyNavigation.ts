@@ -5,6 +5,7 @@ export type FacultyView =
   | 'dashboard'
   | 'profile'
   | 'classes'
+  | 'my-timetable'
   | 'notices'
   | 'resources'
   | 'transfers'
@@ -20,6 +21,7 @@ export const FACULTY_NAV_ITEMS: readonly FacultyNavItem[] = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'profile', label: 'Profile' },
   { key: 'classes', label: 'My Classes' },
+  { key: 'my-timetable', label: 'My Timetable' },
   { key: 'notices', label: 'Notices' },
   { key: 'resources', label: 'Learning Resources' },
   { key: 'transfers', label: 'Transfer Approvals' },
@@ -31,6 +33,7 @@ export const FACULTY_NAV_ITEMS: readonly FacultyNavItem[] = [
 /** The grant each remaining view needs; resources and Head of Department views have their own rules. */
 const VIEW_PERMISSION: Partial<Record<FacultyView, string>> = {
   classes: 'students.read',
+  'my-timetable': 'students.read',
   notices: 'notices.read',
   assistant: 'ai.chat',
 }
@@ -62,6 +65,7 @@ export const FACULTY_VIEW_HEADINGS: Record<FacultyView, string> = {
   dashboard: 'Dashboard',
   profile: 'Profile',
   classes: 'My Classes',
+  'my-timetable': 'My Timetable',
   notices: 'Notices',
   resources: 'Learning Resources',
   transfers: 'Transfer Approvals',

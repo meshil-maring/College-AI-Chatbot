@@ -7,6 +7,7 @@ import {
   BookOpen,
   Bot,
   CalendarCheck,
+  CalendarDays,
   ClipboardList,
   FileCheck,
   Inbox,
@@ -25,6 +26,7 @@ import { ResourcesPage } from '../resources/ResourcesPage.tsx'
 import { ProfilePage } from '../profile/ProfilePage.tsx'
 import AttendancePage from '../attendance/AttendancePage.tsx'
 import MarksPage from '../marks/MarksPage.tsx'
+import TimetablePage from '../timetable/TimetablePage.tsx'
 import SemesterRegistrationPage from '../registration/SemesterRegistrationPage.tsx'
 import TransferRequestsPage from '../transfer/TransferRequestsPage.tsx'
 import NotificationsPage from '../notifications/NotificationsPage.tsx'
@@ -36,6 +38,7 @@ const icons: Record<StudentView, LucideIcon> = {
   dashboard: LayoutDashboard,
   profile: UserCircle,
   registration: ClipboardList,
+  timetable: CalendarDays,
   attendance: CalendarCheck,
   marks: FileCheck,
   notices: Bell,
@@ -166,6 +169,7 @@ export default function StudentShell() {
             {view === 'resources' && <ResourcesPage />}
             {view === 'profile' && <ProfilePage profile={profile} />}
             {view === 'registration' && <SemesterRegistrationPage />}
+            {view === 'timetable' && <TimetablePage />}
             {view === 'attendance' && <AttendancePage />}
             {view === 'marks' && <MarksPage />}
             {view === 'transfer-requests' && <TransferRequestsPage />}

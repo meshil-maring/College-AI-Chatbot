@@ -5,6 +5,7 @@ import {
   BookOpenCheck,
   Bot,
   CalendarClock,
+  CalendarDays,
   LayoutDashboard,
   Presentation,
   Shuffle,
@@ -25,6 +26,7 @@ import FacultyDashboard from '../dashboard/FacultyDashboard.tsx'
 import FacultyNotices from '../notices/FacultyNotices.tsx'
 import FacultyProfile from '../profile/FacultyProfile.tsx'
 import HeadTimetables from '../timetables/HeadTimetables.tsx'
+import MyTimetable from '../timetables/MyTimetable.tsx'
 import { buildFacultyNavigation, FACULTY_VIEW_HEADINGS, type FacultyView } from './facultyNavigation.ts'
 import { FACULTY_PATHS, resolveFacultyRoute } from './facultyRoutes.ts'
 import { navigateTo, useBrowserLocation } from '../../../lib/navigation.ts'
@@ -33,6 +35,7 @@ const icons: Record<FacultyView, LucideIcon> = {
   dashboard: LayoutDashboard,
   profile: UserCircle,
   classes: Presentation,
+  'my-timetable': CalendarDays,
   notices: Bell,
   resources: BookOpen,
   transfers: ArrowLeftRight,
@@ -83,6 +86,7 @@ export default function FacultyShell() {
           {view === 'dashboard' && <FacultyDashboard navigation={navigation} onNavigate={navigate} />}
           {view === 'profile' && <FacultyProfile />}
           {view === 'classes' && <FacultyClasses />}
+          {view === 'my-timetable' && <MyTimetable />}
           {view === 'notices' && <FacultyNotices />}
           {view === 'resources' && <LearningResourcesPage />}
           {view === 'transfers' && <TransferReviewPage />}

@@ -16,6 +16,8 @@ resolve the same view after the faculty identity has been restored.
 | `/faculty/classes/{offering ID}/marks/new`             | Add a test, assignment or practical                             |
 | `/faculty/classes/{offering ID}/marks/{test ID}`       | One test: enter, publish, correct or read its marks             |
 | `/faculty/classes/sections/{section ID}`               | One section with its subjects and students (In-Charge and HOD)  |
+| `/faculty/classes/sections/{section ID}/timetable`     | Published timetable of that section; its Head can change it     |
+| `/faculty/my-timetable`                                | The member's own classes, week by week                          |
 | `/faculty/notices`                                     | Published notices of the institution                            |
 | `/faculty/resources`                                   | Shared Learning Resources library and submissions               |
 | `/faculty/transfers`                                   | Transfer approvals (current Heads of Department)                |
@@ -45,9 +47,9 @@ selected view. Staff navigation continues to use local view state.
 Administrator views are Profile, Academic Setup, Staff and Faculty Management, Student registration and approvals,
 Notices, Learning Resources, FAQs and AI Assistant. Old `view=permissions` links open its Staff permissions page. Staff views are Profile,
 Student Approvals, Learning Resources and AI Assistant. Student views are Dashboard (the default),
-Profile, Notices, Learning Resources, Semester Registration, Attendance, My Marks, Transfer Requests,
-Notifications and AI Assistant after account approval. Server permissions filter
-navigation, and backend endpoints enforce authorization and tenant isolation.
+Profile, Notices, Learning Resources, Semester Registration, My Timetable, Attendance, My Marks,
+Transfer Requests, Notifications and AI Assistant after account approval. Server permissions filter navigation,
+and backend endpoints enforce authorization and tenant isolation.
 Admin, faculty and staff mount the same resource page; exact grants control
 library, own submissions, uploads and admin review.
 

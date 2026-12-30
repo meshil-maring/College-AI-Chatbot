@@ -1,11 +1,12 @@
 import { CLASSES_PATH, resolveClassRoute } from '../classes/classRoutes.ts'
-import { resolveTimetableRoute, TIMETABLES_PATH } from '../timetables/timetableRoutes.ts'
+import { MY_TIMETABLE_PATH, resolveTimetableRoute, TIMETABLES_PATH } from '../timetables/timetableRoutes.ts'
 import type { FacultyView } from './facultyNavigation.ts'
 
 export const FACULTY_PATHS: Readonly<Record<FacultyView, string>> = {
   dashboard: '/faculty/dashboard',
   profile: '/faculty/profile',
   classes: CLASSES_PATH,
+  'my-timetable': MY_TIMETABLE_PATH,
   notices: '/faculty/notices',
   resources: '/faculty/resources',
   transfers: '/faculty/transfers',
