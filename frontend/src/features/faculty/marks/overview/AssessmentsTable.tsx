@@ -1,10 +1,11 @@
 import type { Assessment } from '../../../../types/faculty/classMarks.ts'
 import { Badge, BUTTON_CLASS } from '../../../admin/staff-faculty/StaffFacultyUI.tsx'
+import { KIND_LABEL } from '../../../marks/marksLabels.ts'
 import { formatDay } from '../../../teaching/teachingLabels.ts'
 import WorkspaceLink from '../../../workspace/WorkspaceLink.tsx'
 import { assessmentPath } from '../../classes/classRoutes.ts'
 import RecordTable, { CELL_CLASS, ONE_LINE_CELL_CLASS } from '../../classes/tables/RecordTable.tsx'
-import { averageText, KIND_LABEL, marksSummary } from '../marksText.ts'
+import { averageText, marksSummary } from '../marksText.ts'
 
 function openLabel(item: Assessment) {
   if (!item.can_change) return 'View'

@@ -1,16 +1,17 @@
 # Student information workspace
 
-| Folder                       | Current responsibility                                                   |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| `workspace/`                 | Shell, navigation, approval/inactive-account gates and session lifecycle |
-| `dashboard/`                 | Default overview: program, term, attendance, notices, requests, "Coming soon" |
-| `profile/`                   | Read-only identity profile using `GET /students/me/profile`              |
-| `registration/`              | Assigned semesters, complete subject options and atomic course registration |
-| `attendance/`                | The student's own share and marks in each subject, by term              |
-| `transfer/`                  | Current placement, section/program transfer requests, cancellation and history |
+| Folder                       | Current responsibility                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `workspace/`                 | Shell, navigation, approval/inactive-account gates and session lifecycle        |
+| `dashboard/`                 | Default overview: program, term, attendance, marks, notices, requests           |
+| `profile/`                   | Read-only identity profile using `GET /students/me/profile`                     |
+| `registration/`              | Assigned semesters, complete subject options and atomic course registration     |
+| `attendance/`                | The student's own share and marks in each subject, by term                      |
+| `marks/`                     | The student's own published marks and total in each subject, by term            |
+| `transfer/`                  | Current placement, section/program transfer requests, cancellation and history  |
 | `notices/`, `resources/`     | Published institution information; the notice lists live in `features/notices/` |
-| `shared/`                    | Resource loading, access-denial context, section UI and formatting       |
-| `integration/`, `__tests__/` | Information journeys, navigation and fixture support                     |
+| `shared/`                    | Resource loading, access-denial context, section UI and formatting              |
+| `integration/`, `__tests__/` | Information journeys, navigation and fixture support                            |
 
 The shell loads account approval once and reuses the same identity result on the
 profile page. Pending, rejected and inactive accounts cannot mount student views.
@@ -18,13 +19,14 @@ The shared ChatShell owns the assistant, and AuthProvider owns session lifecycle
 The resources page also uses the shared Ask AI eligibility button and resource
 chat view. Its metadata API still exposes no file/storage fields or downloads.
 
-The former attendance, results and subject-package pages have been removed. The former
+The former attendance, results and subject-package pages have been removed; the current
+Attendance and My Marks pages are new and read none of the retired APIs. The former
 academic dashboard and `shared/AcademicContextCard.tsx` were deleted on
 2026-11-22. See the [removal record](../../../../docs/retirements/academic-setup/README.md).
 
 The dashboard is the default student view. It reads only existing student APIs:
-semester registrations (program, batch, section, term and progress), own attendance
-(the running term, otherwise the latest), notices (three newest), and own transfer
+semester registrations (program, batch, section, term and progress), own attendance and
+latest marks (the running term, otherwise the latest), notices (three newest), and own transfer
 requests (open ones). Each read runs only with its grant and shares the query cache
 of the full page it links to. CGPA, timetable and deadlines have no student API yet,
 so they show "Coming soon" instead of numbers. Faculty have their own dashboard, built
@@ -35,6 +37,14 @@ were marked in. The server counts, decides what is below the minimum and returns
 signed-in student's marks; teachers' names are not sent. A subject left behind by moving to
 another section stays listed, without a warning. It uses the `registration.own.read` grant,
 because attendance follows from the registered subjects, and registering refreshes it.
+
+The My Marks page lists the published marks of class tests, assignments and practicals with
+the total the server added up. An absence is shown as one and counts as 0. Drafts, the class
+average and anything about classmates never reach the browser, and final results are not part
+of it. The dashboard shows the four marks published last in the same term, from the same read.
+It uses the same grant as attendance, and registering refreshes it.
+
+`shared/subjectTerms.ts` and `shared/TermSections.tsx` group both pages by term.
 `shared/useStudentSource.ts` names the signed-in student for these reads, and
 `shared/useAccessDenial.ts` lets the shell close when the server refuses the account.
 

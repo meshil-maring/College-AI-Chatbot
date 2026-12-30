@@ -1,6 +1,6 @@
 import type { AssessedStudent, AssessmentRecord, Mark } from '../../../../types/faculty/classMarks.ts'
+import { markText } from '../../../marks/marksLabels.ts'
 import { formatDay } from '../../../teaching/teachingLabels.ts'
-import { markText } from '../marksText.ts'
 import { readNumber } from '../numbers.ts'
 
 /** What is typed for a student: a number, nothing, or the word "absent" for the Absent box. */

@@ -1,7 +1,7 @@
 import type { AssessedStudent } from '../../../../types/faculty/classMarks.ts'
+import MarkValue from '../../../marks/MarkValue.tsx'
 import { EmptyBlock, NOT_PROVIDED } from '../../../student/shared/SectionState.tsx'
 import RecordTable, { CELL_CLASS, ONE_LINE_CELL_CLASS } from '../../classes/tables/RecordTable.tsx'
-import MarkValue from '../MarkValue.tsx'
 
 /** The marks for someone who only reads them. */
 export default function ScoresTable({ students }: { students: readonly AssessedStudent[] }) {

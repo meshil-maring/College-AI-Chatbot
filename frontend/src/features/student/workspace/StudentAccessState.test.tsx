@@ -57,6 +57,7 @@ describe('student account access through the real auth and API boundaries with o
     const requested = academicCalls().map(([url]) => String(url).split(/\/v1\/(?:students\/me\/)?/)[1])
     expect(requested.sort()).toEqual([
       'my-attendance',
+      'my-marks',
       'notices?limit=3',
       'semester-registrations',
       'transfer-requests',

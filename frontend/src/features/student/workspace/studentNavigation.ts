@@ -5,6 +5,7 @@ export type StudentView =
   | 'profile'
   | 'registration'
   | 'attendance'
+  | 'marks'
   | 'notices'
   | 'resources'
   | 'assistant'
@@ -21,6 +22,7 @@ export const STUDENT_NAV_ITEMS: readonly StudentNavItem[] = [
   { key: 'profile', label: 'Profile' },
   { key: 'registration', label: 'Semester Registration' },
   { key: 'attendance', label: 'Attendance' },
+  { key: 'marks', label: 'My Marks' },
   { key: 'transfer-requests', label: 'Transfer Requests' },
   { key: 'notifications', label: 'Notifications' },
   { key: 'notices', label: 'Notices' },
@@ -32,8 +34,9 @@ const PERMISSIONS: Record<StudentView, string> = {
   dashboard: 'profile.own.read',
   profile: 'profile.own.read',
   registration: 'registration.own.read',
-  // A student's attendance belongs to the subjects they registered for.
+  // A student's attendance and marks belong to the subjects they registered for.
   attendance: 'registration.own.read',
+  marks: 'registration.own.read',
   notices: 'notices.read',
   resources: 'documents.read',
   assistant: 'ai.chat',
@@ -45,6 +48,7 @@ const STUDENT_ONLY: readonly StudentView[] = [
   'dashboard',
   'registration',
   'attendance',
+  'marks',
   'transfer-requests',
   'notifications',
 ]
@@ -66,6 +70,7 @@ export const STUDENT_VIEW_HEADINGS: Record<StudentView, string> = {
   profile: 'Profile',
   registration: 'Semester Registration',
   attendance: 'Attendance',
+  marks: 'My Marks',
   notices: 'Notices',
   resources: 'Learning Resources',
   assistant: 'AI Assistant',

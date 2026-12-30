@@ -6,7 +6,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET LOCAL search_path = public, extensions;
-SELECT plan(101);
+SELECT plan(102);
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
 
 \ir ../fixtures/college.psql
@@ -159,7 +159,11 @@ SELECT is(pg_temp.own('asha') @> '[{"subject_code": "PROG", "assessments": [{"na
           'without a pass mark nobody is below it');
 SELECT is((SELECT string_agg(s ->> 'subject_code', ' ') FROM jsonb_array_elements(pg_temp.own('asha')) s), 'CALC ELEC PROG', 'every subject they take is listed');
 SELECT is((SELECT array_agg(DISTINCT k ORDER BY k) FROM jsonb_array_elements(pg_temp.own('asha')) s, jsonb_array_elements(s -> 'assessments') a, jsonb_object_keys(a) k),
-          ARRAY['assessment_id', 'held_on', 'is_below_pass', 'kind', 'mark', 'maximum', 'name', 'pass_mark'], 'a student gets nothing about the rest of the class');
+          ARRAY['assessment_id', 'held_on', 'is_below_pass', 'kind', 'mark', 'maximum', 'name', 'pass_mark', 'published_at'], 'a student gets nothing about the rest of the class');
+SELECT is((SELECT array_agg(DISTINCT a -> 'published_at') <@ (SELECT array_agg(t -> 'published_at') FROM jsonb_array_elements(pg_temp.sheet('teacher') -> 'assessments') t)
+             AND public.read_my_marks(pg_temp.id('asha'), pg_temp.id('college')) -> 'teacher_days' = '7'
+           FROM jsonb_array_elements(pg_temp.own('asha')) s, jsonb_array_elements(s -> 'assessments') a),
+          true, 'a student is told when each was published and how long the teacher may correct it');
 SELECT results_eq(
     $$SELECT s ->> 'register_number', s ->> 'marked_count', s ->> 'total', s ->> 'total_maximum' FROM jsonb_array_elements(pg_temp.sheet('incharge') -> 'students') s$$,
     $$VALUES ('REG-asha', '2', '29.5', '50'), ('REG-bala', '1', '0', '20'), ('REG-esha', '0', '0', '0'), ('REG-chitra', '0', '0', '0')$$,

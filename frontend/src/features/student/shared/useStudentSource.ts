@@ -8,6 +8,16 @@ export interface StudentSource {
   token: string
 }
 
+/** Records of another institution are refused with that message. */
+export function verified<Result extends { institution_id: string }>(
+  result: Result,
+  { institutionId }: StudentSource,
+  refusal: string,
+) {
+  if (result.institution_id !== institutionId) throw new Error(refusal)
+  return result
+}
+
 /** Null when nobody is signed in as a student of an institution. */
 export function useStudentSource(): StudentSource | null {
   const { accessToken, user, role, sessionGeneration } = useAuth()

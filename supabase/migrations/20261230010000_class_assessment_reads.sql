@@ -41,10 +41,10 @@ $$;
 -- assessment a student has no mark in does not count for them.
 CREATE FUNCTION public.class_assessment_published(p_tenant uuid, p_offering uuid, p_student uuid)
 RETURNS TABLE (academic_offering_id uuid, student_id uuid, score numeric, maximum numeric, pass_mark numeric,
-    name text, kind text, held_on date, created_at timestamptz, assessment_id uuid)
+    name text, kind text, held_on date, created_at timestamptz, published_at timestamptz, assessment_id uuid)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
     SELECT a.academic_offering_id, m.student_id, m.score, a.maximum, a.pass_mark,
-           a.name, a.kind, a.held_on, a.created_at, a.assessment_id
+           a.name, a.kind, a.held_on, a.created_at, a.published_at, a.assessment_id
     FROM public.class_assessments a
     JOIN public.class_assessment_marks m ON m.assessment_id = a.assessment_id
     WHERE a.institution_id = p_tenant AND a.published_at IS NOT NULL AND a.removed_at IS NULL
@@ -118,7 +118,7 @@ CREATE FUNCTION public.read_my_marks(p_actor uuid, p_tenant uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE v_student uuid := public.assert_semester_registration_student(p_actor, p_tenant, 'read');
 BEGIN
-    RETURN jsonb_build_object('institution_id', p_tenant, 'subjects', COALESCE((
+    RETURN jsonb_build_object('institution_id', p_tenant, 'teacher_days', public.class_assessment_rules(), 'subjects', COALESCE((
         WITH taken AS (
             SELECT e.academic_offering_id FROM public.student_offering_enrollments e
             JOIN public.student_semester_registrations reg ON reg.semester_registration_id = e.semester_registration_id
@@ -127,7 +127,8 @@ BEGIN
             SELECT p.academic_offering_id, trim_scale(sum(COALESCE(p.score, 0))) AS total,
                    trim_scale(sum(p.maximum)) AS maximum,
                    jsonb_agg(jsonb_build_object('assessment_id', p.assessment_id, 'name', p.name, 'kind', p.kind,
-                       'held_on', p.held_on, 'maximum', trim_scale(p.maximum), 'pass_mark', trim_scale(p.pass_mark),
+                       'held_on', p.held_on, 'published_at', p.published_at,
+                       'maximum', trim_scale(p.maximum), 'pass_mark', trim_scale(p.pass_mark),
                        'mark', public.class_assessment_mark(true, p.score),
                        'is_below_pass', COALESCE(COALESCE(p.score, 0) < p.pass_mark, false))
                        ORDER BY p.held_on DESC, p.created_at DESC, p.assessment_id) AS assessments

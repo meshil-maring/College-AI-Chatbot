@@ -29,11 +29,12 @@ It includes TypeScript recipes and an adoption checklist for new and migrated pa
 | `src/features/transfers/`                  | Shared transfer labels/summary and the admin + HOD transfer review queue    |
 | `src/features/teaching/`                   | Shared admin + HOD teaching assignments and cross-department approvals      |
 | `src/features/attendance/`                 | Attendance wording, marks and share shown to both faculty and students      |
+| `src/features/marks/`                      | How a mark and its kind are shown to both faculty and students              |
 | `src/features/auth/`                       | Session, sign-in, password, registration and server-grant helpers           |
 | `src/features/admin/`                      | Institution account administration, approvals and knowledge management      |
 | `src/features/staff/`                      | Staff identity, student account approvals and chat                          |
 | `src/features/faculty/`                    | Faculty dashboard, profile, My Classes (attendance, marks), notices, chat   |
-| `src/features/student/`                    | Identity/approval gate, dashboard, own attendance, notices, resources, chat |
+| `src/features/student/`                    | Identity/approval gate, dashboard, own attendance and marks, notices, chat  |
 | `src/features/students/`                   | Shared account-approval UI and retained inactive roster source              |
 | `src/features/superAdmin/`                 | Institution and administrator lifecycle                                     |
 | `src/features/publicChat/`                 | Institution public chat and history storage                                 |
@@ -148,7 +149,7 @@ and contracts in `types/academicSetup.ts`. Form controls and relationship choice
 live in `academic-setup/forms/`. Sections belong to one course offering.
 Final results and grades remain out of scope. Teaching lives in `features/teaching/`.
 Attendance and the marks of tests, assignments and practicals are kept per academic
-offering by the faculty workspace, not here; students read their own attendance. Student
+offering by the faculty workspace, not here; students read their own. Student
 semester enrollment uses the separate additive registration workflow described above.
 The owner asked to keep a specific set of old roster/import/navigation/dashboard
 files as source. They remain at their original paths, disconnected from all

@@ -26,6 +26,7 @@ it('moves active state using keyboard navigation without duplicate entries', asy
     'Profile',
     'Semester Registration',
     'Attendance',
+    'My Marks',
     'Transfer Requests',
     'Notifications',
     'Notices',

@@ -7,6 +7,7 @@ import { heldLabel } from '../../attendance/attendanceLabels.ts'
 import AttendanceShare from '../../attendance/AttendanceShare.tsx'
 import MarkBadge from '../../attendance/MarkBadge.tsx'
 import { ErrorBlock, LoadingBlock } from '../shared/SectionState.tsx'
+import SubjectTitle from '../shared/SubjectTitle.tsx'
 import { useAccessDenial } from '../shared/useAccessDenial.ts'
 import type { StudentSource } from '../shared/useStudentSource.ts'
 import { mySubjectAttendanceOptions } from './myAttendanceQueries.ts'
@@ -26,16 +27,7 @@ export default function SubjectItem({
   return (
     <li className="py-4 first:pt-0 last:pb-0">
       <div className="grid gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_18rem_8.5rem] md:items-center">
-        <div className="min-w-0">
-          <h3 id={id} className="text-sm font-semibold break-words text-content">
-            {subject.subject_name} ({subject.subject_code})
-          </h3>
-          {subject.is_enrolled ? null : (
-            <p className="text-xs break-words text-muted">
-              From {subject.batch_name} · {subject.section_name}, a section you have left
-            </p>
-          )}
-        </div>
+        <SubjectTitle id={id} subject={subject} />
         <AttendanceShare count={subject} minimum={minimum} />
         {subject.held_count ? (
           <button

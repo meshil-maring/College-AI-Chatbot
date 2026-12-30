@@ -1,8 +1,8 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { AssessmentDetails, AssessmentKind, MarksClass } from '../../../../types/faculty/classMarks.ts'
 import { BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SELECT_CLASS } from '../../../admin/staff-faculty/StaffFacultyUI.tsx'
+import { KIND_LABEL, KINDS } from '../../../marks/marksLabels.ts'
 import { formatDay } from '../../../teaching/teachingLabels.ts'
-import { KIND_LABEL, KINDS } from '../marksText.ts'
 import { detailsText, readDetails, type DetailsText } from './detailsText.ts'
 
 /** The name, kind, day, maximum and optional pass mark of a test, assignment or practical. */

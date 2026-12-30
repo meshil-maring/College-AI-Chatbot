@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { attendanceTerms, termCount } from '../attendanceTerms.ts'
-import { EARLIER, LOW, subject, UPCOMING } from './attendanceFixtures.ts'
+import { EARLIER, subject, UPCOMING } from '../../attendance/__tests__/attendanceFixtures.ts'
+import { subjectTerms } from '../subjectTerms.ts'
 
 describe('a student’s terms', () => {
   it('groups subjects by term: the running one, earlier ones newest first, then one still to start', () => {
     const older = { ...EARLIER, semester_name: 'Semester 1', term_name: 'Odd Term', term_starts_on: '2025-08-01' }
-    const terms = attendanceTerms([
+    const terms = subjectTerms([
       subject('Later', UPCOMING),
       subject('Maths'),
       subject('Physics'),
@@ -18,15 +18,6 @@ describe('a student’s terms', () => {
       ['Semester 1 · Odd Term 2025-26', ['Oldest']],
       ['Semester 4 · Even Term 2026-27', ['Later']],
     ])
-    expect(attendanceTerms([])).toEqual([])
-  })
-
-  it('adds up every class of a term, those in a section left behind included', () => {
-    const [term] = attendanceTerms([
-      subject('Maths', LOW),
-      subject('Physics'),
-      subject('Maths', { academic_offering_id: 'before', is_enrolled: false, held_count: 2, attended_count: 1 }),
-    ])
-    expect(termCount(term)).toEqual({ held_count: 12, attended_count: 8 })
+    expect(subjectTerms([])).toEqual([])
   })
 })

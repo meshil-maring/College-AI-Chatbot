@@ -4,6 +4,7 @@ import { queryClient } from '../../../lib/queryClient.ts'
 import { completeMySemester } from '../../../services/academics/semesterRegistration.ts'
 import { AdminApiError } from '../../../services/admin/http.ts'
 import { myAttendanceKey } from '../attendance/myAttendanceQueries.ts'
+import { myMarksKey } from '../marks/myMarksQueries.ts'
 import { useAccessDenial } from '../shared/useAccessDenial.ts'
 import { studentRegistrationKey, studentRegistrationOptions } from './registrationQueries.ts'
 
@@ -27,8 +28,9 @@ export function useSemesterRegistration(identity: string, institutionId: string,
       },
       onSuccess: async () => {
         if (!alive.current) return
-        // Attendance is listed by these subjects, so what was read before is not shown again.
+        // Attendance and marks are listed by these subjects, so what was read before is not shown again.
         queryClient.removeQueries({ queryKey: myAttendanceKey(identity) })
+        queryClient.removeQueries({ queryKey: myMarksKey(identity) })
         await queryClient.invalidateQueries({ queryKey: studentRegistrationKey(identity) })
       },
       onError: async (error) => {

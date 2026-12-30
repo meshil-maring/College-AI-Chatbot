@@ -17,6 +17,7 @@ it('mounts only the reduced student navigation after account approval', async ()
     'Profile',
     'Semester Registration',
     'Attendance',
+    'My Marks',
     'Transfer Requests',
     'Notifications',
     'Notices',

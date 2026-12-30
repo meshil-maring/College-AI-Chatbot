@@ -6,7 +6,7 @@ import { Badge } from '../../admin/staff-faculty/StaffFacultyUI.tsx'
 import { attendancePercent, attendedLabel } from '../../attendance/attendanceLabels.ts'
 import { sectionLabel } from '../../transfers/transferLabels.ts'
 import StatCard from '../../workspace/dashboard/StatCard.tsx'
-import { termCount } from '../attendance/attendanceTerms.ts'
+import { termCount } from '../attendance/termCount.ts'
 import { ComingSoonBadge } from './DashboardStates.tsx'
 import { termProgress, type DashboardAttendance, type DashboardRead } from './useDashboardData.ts'
 

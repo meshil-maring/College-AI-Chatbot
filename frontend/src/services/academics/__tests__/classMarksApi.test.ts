@@ -9,6 +9,7 @@ import {
   removeAssessment,
   saveMarks,
 } from '../classMarksApi.ts'
+import { getMyMarks } from '../myMarksApi.ts'
 
 const fetchMock = vi.fn()
 const CLASS = '/api/v1/my-classes/class%2F1/assessments'
@@ -26,6 +27,7 @@ describe('marks requests', () => {
   it.each([
     ['the marks of a class', () => getClassMarks('jwt', 'class/1'), 'GET', CLASS],
     ['one test', () => getAssessment('jwt', 'class/1', 'test/2'), 'GET', ONE],
+    ['the student’s own marks', () => getMyMarks('jwt'), 'GET', '/api/v1/my-marks'],
     ['a test to remove', () => removeAssessment('jwt', 'class/1', 'test/2', 3), 'DELETE', `${ONE}?version=3`],
   ])('asks for %s with the token and nothing else', async (_what, send, method, url) => {
     expect(await send()).toEqual({ ok: true })

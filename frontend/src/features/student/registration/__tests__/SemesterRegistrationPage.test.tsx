@@ -3,7 +3,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { queryClient } from '../../../../lib/queryClient.ts'
 import * as api from '../../../../services/academics/semesterRegistration.ts'
 import { getMyAttendance } from '../../../../services/academics/myAttendanceApi.ts'
+import { getMyMarks } from '../../../../services/academics/myMarksApi.ts'
 import AttendancePage from '../../attendance/AttendancePage.tsx'
+import MarksPage from '../../marks/MarksPage.tsx'
 import SemesterRegistrationPage from '../SemesterRegistrationPage.tsx'
 import { semesterFixture } from './registrationFixture.ts'
 
@@ -20,6 +22,7 @@ const auth = vi.hoisted(() => ({
 vi.mock('../../../auth/session/AuthProvider.tsx', () => ({ useAuth: () => auth }))
 vi.mock('../../../../services/academics/semesterRegistration.ts')
 vi.mock('../../../../services/academics/myAttendanceApi.ts')
+vi.mock('../../../../services/academics/myMarksApi.ts')
 
 beforeEach(() => {
   queryClient.clear()
@@ -65,29 +68,28 @@ it('discards old choices and ignores a late completion after identity replacemen
   expect(api.getMySemesters).toHaveBeenCalledTimes(2)
 })
 
-it('has attendance read again after registering, so the new subjects are listed', async () => {
-  vi.mocked(getMyAttendance).mockResolvedValue({
-    institution_id: 'tenant-1',
-    teacher_days: 7,
-    minimum_percent: 75,
-    subjects: [],
-  })
+it.each([
+  ['attendance', AttendancePage, vi.mocked(getMyAttendance)],
+  ['marks', MarksPage, vi.mocked(getMyMarks)],
+])('has %s read again after registering, so the new subjects are listed', async (_what, Page, read) => {
+  const nothing = { institution_id: 'tenant-1', teacher_days: 7, minimum_percent: 75, subjects: [] }
+  read.mockResolvedValue(nothing)
   vi.mocked(api.completeMySemester).mockResolvedValue({ ...semesterFixture(), status: 'registered' })
-  const openAttendance = async () => {
-    const page = render(<AttendancePage />)
+  const openPage = async () => {
+    const page = render(<Page />)
     await screen.findByText(/You have no subjects yet/)
     page.unmount()
   }
-  await openAttendance()
-  await openAttendance()
-  expect(getMyAttendance).toHaveBeenCalledOnce()
+  await openPage()
+  await openPage()
+  expect(read).toHaveBeenCalledOnce()
   const registration = render(<SemesterRegistrationPage />)
   fireEvent.click(await screen.findByRole('radio', { name: /Option 2/ }))
   fireEvent.click(screen.getByRole('button', { name: 'Register selected subjects' }))
   await waitFor(() => expect(api.getMySemesters).toHaveBeenCalledTimes(2))
   registration.unmount()
-  await openAttendance()
-  await waitFor(() => expect(getMyAttendance).toHaveBeenCalledTimes(2))
+  await openPage()
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(2))
 })
 
 it('rejects a response from another institution', async () => {

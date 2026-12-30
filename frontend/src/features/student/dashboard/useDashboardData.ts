@@ -1,7 +1,7 @@
 /**
  * Server state behind the student dashboard.
  *
- * Reuses the semester-registration, transfer and attendance query factories so
+ * Reuses the semester-registration, transfer, attendance and marks query factories so
  * the dashboard shares one cache entry with the full pages it links to. Each read
  * runs only when the student holds the matching grant; the server still
  * enforces every permission and tenant rule.
@@ -12,12 +12,16 @@ import { queryClient } from '../../../lib/queryClient.ts'
 import type { StudentSemester } from '../../../types/semesterRegistration.ts'
 import type { TransferRequest } from '../../../types/transfer.ts'
 import { isOpenTransfer } from '../../transfers/transferLabels.ts'
-import { attendanceTerms, type AttendanceTerm } from '../attendance/attendanceTerms.ts'
 import { myAttendanceOptions } from '../attendance/myAttendanceQueries.ts'
+import type { AttendanceTerm } from '../attendance/termCount.ts'
+import { latestMarks } from '../marks/latestMarks.ts'
+import { myMarksOptions } from '../marks/myMarksQueries.ts'
 import { studentRegistrationOptions } from '../registration/registrationQueries.ts'
+import { subjectTerms } from '../shared/subjectTerms.ts'
 import { useAccessDenial } from '../shared/useAccessDenial.ts'
 import { useStudentSource } from '../shared/useStudentSource.ts'
 import { studentTransfersOptions } from '../transfer/useStudentTransfers.ts'
+import type { StudentView } from '../workspace/studentNavigation.ts'
 
 export type DashboardStatus = 'unavailable' | 'loading' | 'error' | 'loaded'
 
@@ -33,6 +37,7 @@ export interface DashboardAttendance {
   readonly minimum: number
 }
 
+const MARKS_SHOWN = 4
 const SIGNED_OUT = { identity: '', institutionId: '', token: '' }
 
 /** The term running today, otherwise the most recently started one. */
@@ -67,33 +72,40 @@ function toRead<T>(
   return { status: 'loaded', data, retry }
 }
 
-export function useDashboardData(canReadRegistration: boolean, canReadTransfers: boolean, canReadAttendance: boolean) {
+/** `can` says which pages the student may open; a read runs only for those. */
+export function useDashboardData(can: (view: StudentView) => boolean) {
   const signedIn = useStudentSource()
   const ready = signedIn !== null
   const source = signedIn ?? SIGNED_OUT
   const { identity, institutionId, token } = source
+  const mayRead = (view: StudentView) => ready && can(view)
 
   const semesters = useQuery(
-    { ...studentRegistrationOptions(identity, institutionId, token), enabled: ready && canReadRegistration },
+    { ...studentRegistrationOptions(identity, institutionId, token), enabled: mayRead('registration') },
     queryClient,
   )
   const transfers = useQuery(
-    { ...studentTransfersOptions(identity, institutionId, token), enabled: ready && canReadTransfers },
+    { ...studentTransfersOptions(identity, institutionId, token), enabled: mayRead('transfer-requests') },
     queryClient,
   )
-  const attendance = useQuery({ ...myAttendanceOptions(source), enabled: ready && canReadAttendance }, queryClient)
+  const attendance = useQuery({ ...myAttendanceOptions(source), enabled: mayRead('attendance') }, queryClient)
+  const marks = useQuery({ ...myMarksOptions(source), enabled: mayRead('marks') }, queryClient)
   useAccessDenial(semesters.error)
   useAccessDenial(transfers.error)
   useAccessDenial(attendance.error)
+  useAccessDenial(marks.error)
 
   const semester = semesters.data ? pickCurrentSemester(semesters.data.items) : null
   const open: TransferRequest[] = (transfers.data?.requests ?? []).filter((item) => isOpenTransfer(item.status))
-  const [term] = attendanceTerms(attendance.data?.subjects ?? [])
+  const [term] = subjectTerms(attendance.data?.subjects ?? [])
   const shown: DashboardAttendance | null =
     attendance.data && term ? { term, minimum: attendance.data.minimum_percent } : null
+  const [marksTerm] = subjectTerms(marks.data?.subjects ?? [])
+  const latest = latestMarks(marksTerm?.subjects ?? [], MARKS_SHOWN)
   return {
-    semester: toRead(ready && canReadRegistration, semesters, semester),
-    openTransfers: toRead(ready && canReadTransfers, transfers, open),
-    attendance: toRead(ready && canReadAttendance, attendance, shown),
+    semester: toRead(mayRead('registration'), semesters, semester),
+    openTransfers: toRead(mayRead('transfer-requests'), transfers, open),
+    attendance: toRead(mayRead('attendance'), attendance, shown),
+    marks: toRead(mayRead('marks'), marks, latest),
   }
 }

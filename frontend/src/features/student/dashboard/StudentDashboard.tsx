@@ -8,6 +8,7 @@ import DashboardHeader from '../../workspace/dashboard/DashboardHeader.tsx'
 import type { StudentNavItem, StudentView } from '../workspace/studentNavigation.ts'
 import DashboardStats from './DashboardStats.tsx'
 import { TodaySchedule, UpcomingDeadlines } from './ComingSoonPanels.tsx'
+import LatestMarks from './LatestMarks.tsx'
 import OngoingRequests from './OngoingRequests.tsx'
 import RecentNotices from './RecentNotices.tsx'
 import SubjectAttendance from './SubjectAttendance.tsx'
@@ -21,11 +22,7 @@ export default function StudentDashboard({
   onNavigate: (view: StudentView) => void
 }) {
   const can = (view: StudentView) => navigation.some((item) => item.key === view)
-  const { semester, openTransfers, attendance } = useDashboardData(
-    can('registration'),
-    can('transfer-requests'),
-    can('attendance'),
-  )
+  const { semester, openTransfers, attendance, marks } = useDashboardData(can)
   const term = semester.data
   return (
     <div className="space-y-5">
@@ -35,7 +32,10 @@ export default function StudentDashboard({
       />
       <DashboardStats semester={semester} attendance={attendance} />
       <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-        <TodaySchedule />
+        <div className="space-y-5">
+          <LatestMarks marks={marks} onViewAll={() => onNavigate('marks')} />
+          <TodaySchedule />
+        </div>
         <RecentNotices enabled={can('notices')} onViewAll={() => onNavigate('notices')} />
         <div className="space-y-5 lg:col-span-2 xl:col-span-1">
           <UpcomingDeadlines />

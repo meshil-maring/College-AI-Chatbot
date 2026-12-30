@@ -1,19 +1,6 @@
-import type { Assessment, AssessmentKind, Mark, MarksClass, StudentTotal } from '../../../types/faculty/classMarks.ts'
+import type { Assessment, MarksClass, StudentTotal } from '../../../types/faculty/classMarks.ts'
 import { formatDay } from '../../teaching/teachingLabels.ts'
 import { classPlacement } from '../classes/classLabels.ts'
-
-export const KINDS: readonly AssessmentKind[] = ['test', 'assignment', 'practical']
-export const KIND_LABEL: Record<AssessmentKind, string> = {
-  test: 'Class test',
-  assignment: 'Assignment',
-  practical: 'Practical',
-}
-
-/** "17.5", "Absent" or "No mark" */
-export function markText(mark: Mark) {
-  if (mark === null) return 'No mark'
-  return mark === 'absent' ? 'Absent' : String(mark)
-}
 
 /** "Programming (CS101) · CSE 2026 · Section A · Semester 1 · Odd Term 2026-27" */
 export const marksSubject = (item: MarksClass) =>

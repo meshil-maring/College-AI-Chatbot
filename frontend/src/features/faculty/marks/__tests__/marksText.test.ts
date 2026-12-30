@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { markText } from '../../../marks/marksLabels.ts'
 import { detailsText, readDetails } from '../details/detailsText.ts'
 import { isBelowPass, marksToSend, scoreRows } from '../entry/scoreEntry.ts'
-import { accessNote, averageText, changeNote, marksSummary, markText, notYetOpen, totalText } from '../marksText.ts'
+import { accessNote, averageText, changeNote, marksSummary, notYetOpen, totalText } from '../marksText.ts'
 import { readNumber } from '../numbers.ts'
 import { assessed, assessment, published, PUBLISHED, READS_ONLY, record, studentTotal, VIEW } from './fixtures.ts'
 

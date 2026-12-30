@@ -114,7 +114,8 @@ below it and blocks nothing. The AI Assistant never reads marks.
 
 `entry/scoreEntry.ts` turns what is typed into marks; only the ones that differ are sent,
 with the version they were made on. Marks not saved yet are kept in memory when the page is
-left (`useEntries.ts`), never on the device. Publishing saves them first. The server side is
+left (`useEntries.ts`), never on the device. Publishing saves them first. How a mark is shown
+to students as well lives in `features/marks/`. The server side is
 the `20261230000000`, `20261230010000` and `20261230020000` migrations.
 
 ## Shared by attendance and marks
