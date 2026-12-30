@@ -121,9 +121,12 @@
   color: var(--ui-text-muted);
 }
 .admin-main {
+  /* Room under the last content, so the floating Account security button does not cover it. */
+  --account-button-room: 48px;
   width: 100%;
   max-width: 1760px;
   min-width: 0;
   margin-inline: auto;
   padding: var(--ui-space-6);
+  padding-bottom: calc(var(--ui-space-6) + var(--account-button-room));
 }

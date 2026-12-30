@@ -2,6 +2,11 @@
   .admin-sidebar-scrim {
     display: none;
   }
+  /* No room needed: the chat sizes itself to stay clear of the button (see .ui-chat),
+     and a page with its own save bar hides the button. */
+  .admin-main:has(.ui-chat, [data-save-bar]) {
+    --account-button-room: 0px;
+  }
 }
 @media (min-width: 761px) and (max-width: 1150px) {
   .admin-sidebar {
@@ -12,6 +17,7 @@
   }
   .admin-main {
     padding: var(--ui-space-5);
+    padding-bottom: calc(var(--ui-space-5) + var(--account-button-room));
   }
   .admin-profile-label {
     display: none;
