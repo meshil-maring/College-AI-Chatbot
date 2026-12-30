@@ -3,7 +3,7 @@
 Enrollment places a student in a section. The student then registers for that
 semester's subjects from their own portal.
 
-[← Batches and sections](batches-and-sections.md) · Next: [Rules and troubleshooting →](rules-and-troubleshooting.md)
+[← Batches and sections](batches-and-sections.md) · Next: [Timetables →](timetables.md)
 
 ## Before you start
 
@@ -50,4 +50,4 @@ status changes to **Registered**.
 | The student sees **Subject unavailable** | A compulsory or choice subject is not available to the section. | Add it in **Subjects by section**. |
 | "The section or a selected subject has reached capacity" | The section or a section subject is full. | Raise the capacity (within the section's capacity) or use another section. |
 
-Next: [Rules and troubleshooting →](rules-and-troubleshooting.md)
+Next: [Timetables →](timetables.md)

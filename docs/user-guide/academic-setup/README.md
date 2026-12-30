@@ -49,6 +49,7 @@ shows the recommended next step.
 | 2. Curriculum | [Curriculum](curriculum.md) |
 | 3–4. Batches and classes | [Batches and sections](batches-and-sections.md) |
 | 5. Enrollment | [Student enrollment](student-enrollment.md) |
+| After setup: timetables | [Timetables](timetables.md) |
 | Rules and problems | [Rules and troubleshooting](rules-and-troubleshooting.md) |
 
 ## Quickest way to start
@@ -99,3 +100,4 @@ By the end of the guide, a student in Section A can register for their subjects.
 - [ ] Batch created with the published curriculum
 - [ ] Sections created and section subjects chosen
 - [ ] Students assigned to sections
+- [ ] Period times set, and each section's timetable published

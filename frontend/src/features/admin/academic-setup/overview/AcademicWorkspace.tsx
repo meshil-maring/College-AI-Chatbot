@@ -7,6 +7,7 @@ import { type AcademicPage } from './academicOverviewModel.ts'
 import { hasAcademicCatalogueReadAccess } from './useAcademicOverview.ts'
 import '../styles/overview.css'
 import AcademicJourney from '../navigation/AcademicJourney.tsx'
+import { isAfterSetup } from '../navigation/academicJourney.ts'
 
 interface Props {
   page: AcademicPage
@@ -60,7 +61,7 @@ function AcademicWorkspaceSession(
   }, [props.page])
   return (
     <div ref={ref} className="academic-workspace-flow">
-      <AcademicJourney page={props.page} onNavigate={navigate} />
+      {isAfterSetup(props.page) ? null : <AcademicJourney page={props.page} onNavigate={navigate} />}
       <AcademicWorkspaceContent {...props} onNavigate={navigate} />
     </div>
   )

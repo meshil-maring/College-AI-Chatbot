@@ -13,6 +13,7 @@ import AcademicCalendarPage from '../calendar/AcademicCalendarPage.tsx'
 import StudentEnrollmentPage from '../registration/StudentEnrollmentPage.tsx'
 import AcademicGuidePage from '../guide/AcademicGuidePage.tsx'
 import QuickSetupPage from '../quick-setup/QuickSetupPage.tsx'
+import AdminTimetables from '../timetables/AdminTimetables.tsx'
 import { calendarDestinations, calendarTabFor } from '../navigation/academicCalendarNavigation.ts'
 
 export interface PageViewProps {
@@ -105,6 +106,8 @@ const VIEWS: Partial<Record<AcademicPage, PageView>> = {
   enrollments: ({ context, navigate }) => (
     <StudentEnrollmentPage context={context} onBack={() => navigate('sections')} />
   ),
+  timetables: () => <AdminTimetables page="timetables" />,
+  'college-day': () => <AdminTimetables page="college-day" />,
   guide: ({ navigate }) => <AcademicGuidePage onOverview={() => navigate('overview')} />,
   'quick-setup': ({ context, navigate }) => <QuickSetupPage context={context} onNavigate={navigate} />,
   ...Object.fromEntries(CURRICULUM_PAGES.map((page) => [page, CurriculumView])),

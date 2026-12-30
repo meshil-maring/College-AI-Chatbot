@@ -10,6 +10,7 @@ export type FacultyView =
   | 'transfers'
   | 'transfer-new'
   | 'teaching'
+  | 'timetables'
   | 'assistant'
 export interface FacultyNavItem {
   readonly key: FacultyView
@@ -24,6 +25,7 @@ export const FACULTY_NAV_ITEMS: readonly FacultyNavItem[] = [
   { key: 'transfers', label: 'Transfer Approvals' },
   { key: 'transfer-new', label: 'New Transfer' },
   { key: 'teaching', label: 'Teaching' },
+  { key: 'timetables', label: 'Timetables' },
   { key: 'assistant', label: 'AI Assistant' },
 ]
 /** The grant each remaining view needs; resources and Head of Department views have their own rules. */
@@ -32,10 +34,12 @@ const VIEW_PERMISSION: Partial<Record<FacultyView, string>> = {
   notices: 'notices.read',
   assistant: 'ai.chat',
 }
+/** Transfer approvals, teaching assignments and making timetables. */
+const HOD_VIEWS: readonly FacultyView[] = ['transfers', 'transfer-new', 'teaching', 'timetables']
 /**
- * HOD is an appointment, not a permission grant, so transfer approvals and
- * teaching assignments appear only when the server reports that this faculty
- * member may review transfers, which means they currently head a department.
+ * HOD is an appointment, not a permission grant, so these views appear only when
+ * the server reports that this faculty member may review transfers, which means
+ * they currently head a department.
  */
 export function buildFacultyNavigation(
   role: string | null,
@@ -43,7 +47,7 @@ export function buildFacultyNavigation(
   canReviewTransfers = false,
 ): readonly FacultyNavItem[] {
   if (role !== 'faculty') return []
-  const hodOnly = (key: FacultyView) => key === 'transfers' || key === 'transfer-new' || key === 'teaching'
+  const hodOnly = (key: FacultyView) => HOD_VIEWS.includes(key)
   const items = FACULTY_NAV_ITEMS.filter((item) => !hodOnly(item.key) || canReviewTransfers)
   if (permissions === undefined) return items
   return items.filter(
@@ -63,5 +67,6 @@ export const FACULTY_VIEW_HEADINGS: Record<FacultyView, string> = {
   transfers: 'Transfer Approvals',
   'transfer-new': 'New Transfer',
   teaching: 'Teaching',
+  timetables: 'Timetables',
   assistant: 'AI Assistant',
 }

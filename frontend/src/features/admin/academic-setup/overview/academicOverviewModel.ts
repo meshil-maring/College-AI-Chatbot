@@ -32,6 +32,8 @@ export type AcademicPage =
   | 'curriculum-options'
   | 'curriculum-history'
   | 'enrollments'
+  | 'timetables'
+  | 'college-day'
   | 'cohorts'
   | 'sections'
   | 'offerings'

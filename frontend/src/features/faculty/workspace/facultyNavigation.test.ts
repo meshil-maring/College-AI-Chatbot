@@ -16,6 +16,7 @@ describe('faculty navigation', () => {
       'transfers',
       'transfer-new',
       'teaching',
+      'timetables',
       'assistant',
     ])
     for (const { key } of FACULTY_NAV_ITEMS) {
@@ -27,6 +28,7 @@ describe('faculty navigation', () => {
     expect(resolveFacultyRoute('/faculty')).toEqual({ view: 'dashboard' })
     expect(resolveFacultyRoute('/faculty/dashboard/')).toEqual({ view: 'dashboard' })
     expect(resolveFacultyRoute('/faculty/attendance')).toBeNull()
+    expect(resolveFacultyRoute('/faculty/timetables/periods')).toEqual({ view: 'timetables' })
   })
   it.each(['student', 'staff', 'admin', 'super_admin', 'unknown', null])('rejects role %s', (role) => {
     expect(buildFacultyNavigation(role)).toEqual([])
@@ -38,9 +40,9 @@ describe('faculty navigation', () => {
     expect(keysFor(['notices.read'])).toEqual(['notices'])
     expect(keysFor(['ai.chat'])).toEqual(['assistant'])
   })
-  it('shows transfer approvals and teaching only when the server confirms a current HOD appointment', () => {
+  it('shows transfer approvals, teaching and timetables only when the server confirms a current HOD appointment', () => {
     expect(keysFor(['ai.chat'])).toEqual(['assistant'])
-    expect(keysFor(['ai.chat'], true)).toEqual(['transfers', 'transfer-new', 'teaching', 'assistant'])
+    expect(keysFor(['ai.chat'], true)).toEqual(['transfers', 'transfer-new', 'teaching', 'timetables', 'assistant'])
     expect(buildFacultyNavigation('student', ['ai.chat'], true)).toEqual([])
   })
   it('opens resources for resolved reader or draft grants', () => {

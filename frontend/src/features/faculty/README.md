@@ -5,7 +5,9 @@ shared `features/transfers/review/` queue for transfers into their department. T
 menu item appears only after the server confirms a current appointment. The same
 check shows `/faculty/teaching`, the shared `features/teaching/` page where a Head
 assigns teaching in their departments and approves or rejects requests for Faculty
-from other departments to teach their subjects.
+from other departments to teach their subjects. It also shows `/faculty/timetables`, where
+a Head makes the weekly timetables of their department's sections with the shared
+[timetable pages](../timetables/README.md); `timetables/` here holds only their addresses.
 
 `workspace/FacultyShell.tsx` composes the dashboard, employee profile, My Classes, notices,
 shared Learning Resources and shared chatbot. `facultyRoutes.ts` owns direct

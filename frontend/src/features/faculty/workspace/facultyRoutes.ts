@@ -1,4 +1,5 @@
 import { CLASSES_PATH, resolveClassRoute } from '../classes/classRoutes.ts'
+import { resolveTimetableRoute, TIMETABLES_PATH } from '../timetables/timetableRoutes.ts'
 import type { FacultyView } from './facultyNavigation.ts'
 
 export const FACULTY_PATHS: Readonly<Record<FacultyView, string>> = {
@@ -10,12 +11,14 @@ export const FACULTY_PATHS: Readonly<Record<FacultyView, string>> = {
   transfers: '/faculty/transfers',
   'transfer-new': '/faculty/transfers/new',
   teaching: '/faculty/teaching',
+  timetables: TIMETABLES_PATH,
   assistant: '/faculty/assistant',
 }
 export function resolveFacultyRoute(pathname: string): { view: FacultyView } | null {
   const path = pathname.replace(/\/+$/, '')
   if (path === '/faculty') return { view: 'dashboard' }
   if (resolveClassRoute(path)) return { view: 'classes' }
+  if (resolveTimetableRoute(path)) return { view: 'timetables' }
   const view = (Object.keys(FACULTY_PATHS) as FacultyView[]).find((key) => FACULTY_PATHS[key] === path)
   return view ? { view } : null
 }

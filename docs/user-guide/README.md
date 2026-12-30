@@ -6,7 +6,7 @@ worked example you can follow.
 
 | Guide | Who it is for | What it covers |
 | --- | --- | --- |
-| [Academic Setup](academic-setup/README.md) | Institution administrators | Departments, programs, the academic calendar, subjects, curricula, batches, sections and student enrollment |
+| [Academic Setup](academic-setup/README.md) | Institution administrators | Departments, programs, the academic calendar, subjects, curricula, batches, sections, student enrollment and timetables |
 | Student management *(coming soon)* | Institution administrators | Inviting, approving and managing students |
 | Staff and faculty management *(coming soon)* | Institution administrators | Inviting staff and faculty, roles and Heads of Department |
 

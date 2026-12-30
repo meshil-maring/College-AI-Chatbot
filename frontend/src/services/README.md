@@ -7,7 +7,7 @@ mocks together when moving code.
 | Folder          | Responsibility                                                                           |
 | --------------- | ---------------------------------------------------------------------------------------- |
 | `admin/`        | Account approvals, institution identity, knowledge, communication and permissions        |
-| `academics/`    | Curriculum choices, registration, teaching, My Classes and class attendance              |
+| `academics/`    | Curriculum choices, registration, teaching, My Classes, attendance, marks and timetables |
 | `auth/`         | Authentication, session operations and development authentication status                 |
 | `chat/`         | Authenticated conversations and public institution chat                                  |
 | `invitations/`  | Administrator and staff/faculty account invitations                                      |
@@ -47,6 +47,10 @@ and one section. It is read-only, sends only record IDs and keeps its contracts 
 one of those classes. `academics/myAttendanceApi.ts` reads the signed-in student's own
 attendance and names no student. Contracts for both live in `types/attendance.ts`. These
 are new endpoints, not the retired attendance client.
+
+`academics/classTimetablesApi.ts` reads and saves the college day, its holidays and the
+weekly timetable of a section, for administrators and Heads of Department. Every save sends
+the version that was read. Contracts live in `types/timetable/classTimetables.ts`.
 
 `members/memberApi.ts` reads the signed-in Faculty member's own employee profile
 (`types/faculty/ownProfile.ts`) and published notices. Both are read-only and name

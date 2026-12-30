@@ -8,6 +8,7 @@ import {
   type StudentWorkspacePage,
 } from '../adminNavigation.ts'
 import { allAcademicAreas, type AcademicPage } from '../academic-setup/overview/academicOverviewModel.ts'
+import { SECTION_PARAM } from '../academic-setup/timetables/timetableAddress.ts'
 
 export function resolveAdminLocation(search: string) {
   const params = new URLSearchParams(search)
@@ -60,6 +61,7 @@ export function useAdminWorkspaceNavigation(identity?: string) {
         page === 'curriculum-options' || page === 'program-semesters' ? 'curriculum-subjects' : page,
       )
     else params.delete('academic')
+    params.delete(SECTION_PARAM)
     if (view === 'approvals' && studentPage !== 'register') params.set('student-page', studentPage)
     else params.delete('student-page')
     if (view === 'staff-faculty' && staffPage !== 'requests') params.set('staff-page', staffPage)

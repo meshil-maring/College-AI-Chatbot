@@ -21,11 +21,14 @@ resolve the same view after the faculty identity has been restored.
 | `/faculty/transfers`                                   | Transfer approvals (current Heads of Department)                |
 | `/faculty/transfers/new`                               | Direct transfer (current Heads of Department)                   |
 | `/faculty/teaching`                                    | Teaching assignments (current Heads of Department)              |
+| `/faculty/timetables`                                  | Timetables of the department's sections (current Heads)         |
+| `/faculty/timetables/{section ID}`                     | One section's weekly timetable: make, check, publish            |
+| `/faculty/timetables/periods`                          | Period times and holidays, to read                              |
 | `/faculty/assistant`                                   | AI Assistant                                                    |
 
-The IDs in class addresses accept only a UUID; anything else is not found. The server
-decides whether the signed-in member may open the class, and answers "not found"
-for a class that is not theirs.
+The IDs in class and timetable addresses accept only a UUID; anything else is not found. The server
+decides whether the signed-in member may open the class or section, and answers "not found"
+for one that is not theirs.
 
 A page the member has no grant for is missing from the menu, and its address opens
 the first page they do have, normally the dashboard.
@@ -98,6 +101,8 @@ overview entry while typing; choosing another page clears the search. URL values
 select presentation only and never authorize catalogue reads or mutations.
 The Students workspace uses `student-page=all`, `student-page=bulk`, and
 `student-page=requests`; Add Student is the default when no student page is set.
+`academic=timetables` lists every section and `timetable={section ID}` beside it opens one;
+`academic=college-day` sets the period times and holidays. Every other page drops `timetable`.
 Staff and Faculty Management uses `staff-page=invitations`, `staff-page=roster`,
 `staff-page=responsibilities`, `staff-page=administrators` and `staff-page=permissions`; Requests is the default. Old `view=permissions` links open
 the Staff permissions page, which is hidden (and falls back to Requests) without

@@ -10,11 +10,13 @@ import { CLASSES_PATH } from './classRoutes.ts'
  * its top and is announced.
  */
 export default function ClassPageHeader({
+  eyebrow = 'Faculty workspace',
   title,
   description,
   back = { href: CLASSES_PATH, label: 'My Classes' },
   actions,
 }: {
+  eyebrow?: string
   title: string
   description?: string
   back?: { href: string; label: string }
@@ -33,7 +35,7 @@ export default function ClassPageHeader({
       </WorkspaceLink>
       <WorkspacePageHeader
         headingRef={heading}
-        eyebrow="Faculty workspace"
+        eyebrow={eyebrow}
         title={title}
         description={description}
         actions={actions}

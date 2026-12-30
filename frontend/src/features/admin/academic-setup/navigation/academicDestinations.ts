@@ -1,4 +1,13 @@
-import { BookOpenText, ClipboardList, History, CalendarDays, CalendarRange, Wand2 } from 'lucide-react'
+import {
+  BookOpenText,
+  CalendarClock,
+  CalendarDays,
+  CalendarRange,
+  ClipboardList,
+  Clock,
+  History,
+  Wand2,
+} from 'lucide-react'
 import type { AcademicArea } from '../overview/academicOverviewModel.ts'
 
 export const academicDestinations: readonly AcademicArea[] = [
@@ -33,6 +42,22 @@ export const academicDestinations: readonly AcademicArea[] = [
     description: 'Assign approved students to a section so they can register their semester subjects.',
     action: 'Manage Student Enrollment',
     note: 'Students choose their subject options in Semester Registration.',
+  },
+  {
+    page: 'timetables',
+    title: 'Timetables',
+    icon: CalendarClock,
+    description: 'Make the weekly timetable of each section, check it for clashes and publish it.',
+    action: 'Manage Timetables',
+    note: 'Teachers and students see a timetable once it is published.',
+  },
+  {
+    page: 'college-day',
+    title: 'Period times and holidays',
+    icon: Clock,
+    description: 'Set the working days, period times and holidays for the whole college.',
+    action: 'Set Period Times',
+    note: 'Every timetable is made on these periods and days.',
   },
   {
     page: 'guide',

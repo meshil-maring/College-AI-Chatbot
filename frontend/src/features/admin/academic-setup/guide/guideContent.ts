@@ -5,6 +5,7 @@ import foundations from '../../../../../../docs/user-guide/academic-setup/founda
 import curriculum from '../../../../../../docs/user-guide/academic-setup/curriculum.md?raw'
 import batches from '../../../../../../docs/user-guide/academic-setup/batches-and-sections.md?raw'
 import enrollment from '../../../../../../docs/user-guide/academic-setup/student-enrollment.md?raw'
+import timetables from '../../../../../../docs/user-guide/academic-setup/timetables.md?raw'
 import rules from '../../../../../../docs/user-guide/academic-setup/rules-and-troubleshooting.md?raw'
 
 export interface GuideSection {
@@ -44,6 +45,13 @@ export const guideSections: readonly GuideSection[] = [
     title: 'Student enrollment',
     summary: 'Assigning students and subject registration',
     content: enrollment,
+  },
+  {
+    id: 'timetables',
+    file: 'timetables.md',
+    title: 'Timetables',
+    summary: 'Period times, weekly timetables and clashes',
+    content: timetables,
   },
   {
     id: 'rules',

@@ -7,7 +7,7 @@ describe('Academic Setup user guide', () => {
   it('opens on the overview and lists every guide section', () => {
     render(<AcademicGuidePage onOverview={vi.fn()} />)
     const contents = screen.getByRole('navigation', { name: 'Guide sections' })
-    expect(within(contents).getAllByRole('button')).toHaveLength(6)
+    expect(within(contents).getAllByRole('button')).toHaveLength(7)
     expect(within(contents).getByRole('button', { name: /Overview/ })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('heading', { level: 1, name: 'Academic Setup guide' })).toBeInTheDocument()
   })

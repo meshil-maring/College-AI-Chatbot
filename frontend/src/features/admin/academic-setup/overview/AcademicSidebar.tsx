@@ -16,6 +16,7 @@ const groups: { id: string; title: string; pages: readonly AcademicPage[] }[] = 
   },
   { id: 'curriculum', title: 'Curriculum & options', pages: ['curriculum'] },
   { id: 'delivery', title: 'Classes & enrollment', pages: ['cohorts', 'sections', 'offerings', 'enrollments'] },
+  { id: 'timetables', title: 'Timetables', pages: ['timetables', 'college-day'] },
 ]
 
 export default function AcademicSidebar({ page, onNavigate }: Props) {

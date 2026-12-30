@@ -4,6 +4,7 @@ import {
   BookOpen,
   BookOpenCheck,
   Bot,
+  CalendarClock,
   LayoutDashboard,
   Presentation,
   Shuffle,
@@ -23,6 +24,7 @@ import FacultyClasses from '../classes/FacultyClasses.tsx'
 import FacultyDashboard from '../dashboard/FacultyDashboard.tsx'
 import FacultyNotices from '../notices/FacultyNotices.tsx'
 import FacultyProfile from '../profile/FacultyProfile.tsx'
+import HeadTimetables from '../timetables/HeadTimetables.tsx'
 import { buildFacultyNavigation, FACULTY_VIEW_HEADINGS, type FacultyView } from './facultyNavigation.ts'
 import { FACULTY_PATHS, resolveFacultyRoute } from './facultyRoutes.ts'
 import { navigateTo, useBrowserLocation } from '../../../lib/navigation.ts'
@@ -36,6 +38,7 @@ const icons: Record<FacultyView, LucideIcon> = {
   transfers: ArrowLeftRight,
   'transfer-new': Shuffle,
   teaching: BookOpenCheck,
+  timetables: CalendarClock,
   assistant: Bot,
 }
 /** Views whose heading comes from the shell; every other page renders its own. */
@@ -85,6 +88,7 @@ export default function FacultyShell() {
           {view === 'transfers' && <TransferReviewPage />}
           {view === 'transfer-new' && <DirectTransferPage />}
           {view === 'teaching' && accessToken && <TeachingAssignmentsPage accessToken={accessToken} />}
+          {view === 'timetables' && <HeadTimetables />}
           {view === 'assistant' && (
             <section aria-label="AI Assistant">
               <ChatShell />

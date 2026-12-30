@@ -46,6 +46,9 @@ export const academicJourney = [
   },
 ] as const
 
+/** Timetables are made term after term, once setup is done, so the setup steps are not shown over them. */
+export const isAfterSetup = (page: AcademicPage) => page === 'timetables' || page === 'college-day'
+
 interface Guidance {
   description: string
   next: AcademicPage
