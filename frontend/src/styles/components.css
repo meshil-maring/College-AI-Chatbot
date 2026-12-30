@@ -58,13 +58,21 @@
   .ui-chat {
     display: flex;
     flex-direction: column;
-    /* Reserve space for the workspace header, gutters and account security action. */
-    height: calc(100dvh - 180px);
+    /* Reserve space for the workspace header, gutters and account security action,
+       and for anything the page shows above the chat. */
+    height: calc(100dvh - 180px - var(--above-chat, 0px));
     min-height: 480px;
     overflow: hidden;
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-lg);
     background: var(--ui-bg);
+  }
+  /* The "Back to Learning Resources" button above the chat, then the page title too. */
+  .ui-resource-chat {
+    --above-chat: 52px;
+  }
+  .ui-page-header ~ .ui-resource-chat {
+    --above-chat: 169px;
   }
   .ui-chat-reading {
     width: 100%;
@@ -83,7 +91,6 @@
     padding-inline: var(--ui-space-4);
   }
   .ui-chat {
-    height: calc(100dvh - 180px);
     min-height: 360px;
   }
 }
