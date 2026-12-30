@@ -1,13 +1,28 @@
+import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
-import type { MarkChange } from '../../../../types/attendance.ts'
-import { formatMoment } from '../../../attendance/attendanceLabels.ts'
-import MarkBadge from '../../../attendance/MarkBadge.tsx'
-import { SectionCard } from '../../../student/shared/SectionState.tsx'
+import { formatMoment } from '../../attendance/attendanceLabels.ts'
+import { SectionCard } from '../../student/shared/SectionState.tsx'
 
 const MADE_AS = { teacher: 'subject teacher', head: 'Head of Department' } as const
 
+interface Correction<Mark> {
+  change_id: string
+  name: string
+  changed_at: string
+  changed_by_name: string
+  changed_as: keyof typeof MADE_AS
+  mark_before: Mark
+  mark_after: Mark
+}
+
 /** Every correction, newest first: whose mark, what it was, and who changed it. */
-export default function CorrectionHistory({ changes }: { changes: readonly MarkChange[] }) {
+export default function CorrectionHistory<Mark>({
+  changes,
+  showMark,
+}: {
+  changes: readonly Correction<Mark>[]
+  showMark: (mark: Mark) => ReactNode
+}) {
   return (
     <SectionCard title="Corrections" headingId="corrections">
       <ul className="divide-y divide-line">
@@ -20,10 +35,10 @@ export default function CorrectionHistory({ changes }: { changes: readonly MarkC
               </p>
             </div>
             <p className="flex items-center gap-2">
-              <MarkBadge mark={change.mark_before} />
+              {showMark(change.mark_before)}
               <ArrowRight aria-hidden="true" className="size-4 text-muted" />
               <span className="sr-only">changed to</span>
-              <MarkBadge mark={change.mark_after} />
+              {showMark(change.mark_after)}
             </p>
           </li>
         ))}

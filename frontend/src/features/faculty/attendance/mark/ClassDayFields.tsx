@@ -5,7 +5,7 @@ import { SectionCard } from '../../../student/shared/SectionState.tsx'
 import { formatDay } from '../../../teaching/teachingLabels.ts'
 import WorkspaceLink from '../../../workspace/WorkspaceLink.tsx'
 import { markedClassPath } from '../../classes/classRoutes.ts'
-import { CLEAR_OF_BARS } from '../sheet/SaveBar.tsx'
+import { CLEAR_OF_BARS } from '../../shared/SaveBar.tsx'
 
 /**
  * The day of the class. A day that already has one asks whether this is another:

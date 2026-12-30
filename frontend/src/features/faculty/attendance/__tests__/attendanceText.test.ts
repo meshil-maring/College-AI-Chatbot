@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { accessNote, addDays, attendanceSubject, changeNote, missingMarks, notListed } from '../attendanceText.ts'
+import { missingMarks } from '../../shared/studentNames.ts'
+import { accessNote, addDays, attendanceSubject, changeNote, notListed } from '../attendanceText.ts'
 import { markedClass, register } from './fixtures.ts'
 
 const people = (...names: string[]) => names.map((name) => ({ name }))

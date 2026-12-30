@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  assessmentPath,
   classAttendancePath,
+  classMarksPath,
   classSectionPath,
   markClassPath,
   markedClassPath,
+  newAssessmentPath,
   resolveClassRoute,
   subjectClassPath,
 } from '../classRoutes.ts'
@@ -28,6 +31,17 @@ describe('My Classes addresses', () => {
     })
   })
 
+  it('opens the marks of a class, a new test to add and one already there', () => {
+    const assessmentId = SECTION
+    expect(resolveClassRoute(`${classMarksPath(OFFERING)}/`)).toEqual({ page: 'marks', id: OFFERING })
+    expect(resolveClassRoute(newAssessmentPath(OFFERING))).toEqual({ page: 'new-assessment', id: OFFERING })
+    expect(resolveClassRoute(assessmentPath(OFFERING, assessmentId.toUpperCase()))).toEqual({
+      page: 'assessment',
+      id: OFFERING,
+      assessmentId,
+    })
+  })
+
   it.each([
     '/faculty/classes/unknown',
     '/faculty/classes/sections',
@@ -35,6 +49,10 @@ describe('My Classes addresses', () => {
     `/faculty/classes/${OFFERING}/attendance/unknown`,
     `/faculty/classes/${OFFERING}/attendance/new/${SECTION}`,
     `/faculty/classes/${OFFERING}/attendances`,
+    `/faculty/classes/${OFFERING}/marks/unknown`,
+    `/faculty/classes/${OFFERING}/marks/new/${SECTION}`,
+    `/faculty/classes/sections/${SECTION}/marks`,
+    '/faculty/marks',
     `/faculty/classes/sections/${SECTION}/attendance`,
     `/faculty/classes/students/${OFFERING}`,
     '/faculty/profile',

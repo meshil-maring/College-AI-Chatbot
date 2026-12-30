@@ -12,6 +12,9 @@ resolve the same view after the faculty identity has been restored.
 | `/faculty/classes/{offering ID}/attendance`            | Attendance of that class: classes held and each student's share |
 | `/faculty/classes/{offering ID}/attendance/new`        | Mark attendance for a class just held                           |
 | `/faculty/classes/{offering ID}/attendance/{class ID}` | One class held, to read, correct or remove                      |
+| `/faculty/classes/{offering ID}/marks`                 | Marks of that class: its tests and each student's total         |
+| `/faculty/classes/{offering ID}/marks/new`             | Add a test, assignment or practical                             |
+| `/faculty/classes/{offering ID}/marks/{test ID}`       | One test: enter, publish, correct or read its marks             |
 | `/faculty/classes/sections/{section ID}`               | One section with its subjects and students (In-Charge and HOD)  |
 | `/faculty/notices`                                     | Published notices of the institution                            |
 | `/faculty/resources`                                   | Shared Learning Resources library and submissions               |
@@ -30,8 +33,8 @@ the first page they do have, normally the dashboard.
 Removed faculty routes for assignments, rosters, attendance, results, departments
 and subject packages are no longer recognized by the application route parser. They
 do not mount an academic screen or call its former endpoints. My Classes is a new
-page over the academic structure, not the retired classes screen, and attendance is
-part of it: `/faculty/attendance` itself stays unrecognized.
+page over the academic structure, not the retired classes screen. Attendance and
+marks are part of it: `/faculty/attendance` and `/faculty/marks` stay unrecognized.
 
 Administrator navigation uses validated URL query parameters and starts on Profile
 when no destination is supplied. Browser Back/Forward and refresh retain the

@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import type { AttendanceMark } from '../../../../types/attendance.ts'
 import { MARK_LABEL, MARKS } from '../../../attendance/attendanceLabels.ts'
-import { CLEAR_OF_BARS } from './SaveBar.tsx'
+import { CLEAR_OF_BARS } from '../../shared/SaveBar.tsx'
 
 /** A student on the marking sheet. */
 export interface SheetStudent {

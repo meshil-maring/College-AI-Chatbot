@@ -79,7 +79,7 @@ pointed out and blocks nothing. The 7 days, the 75% and "today" come from the se
 | `register/` | The class's attendance: classes held, and each student's share                    |
 | `mark/`     | Marking a new class. Marks not saved yet are kept in memory when the page is left |
 | `marked/`   | One class held: its marks, corrections with their history, and removal            |
-| `sheet/`    | The list of students with a choice of marks, and the save bar, shared by both     |
+| `sheet/`    | The list of students with a choice of marks, shared by both                       |
 
 `useAttendanceChange.ts` sends one change at a time, reads the class again afterwards and
 still reports the result when the member has left the page. A change carries the version
@@ -87,17 +87,54 @@ it was made on, so nobody saves over a correction they have not seen. The wordin
 share shown to students as well live in `features/attendance/`. The server side is the
 `20261212030000`, `20261212040000` and `20261212050000` migrations.
 
+## Marks
+
+`marks/` holds the class tests, assignments and practicals of a class of My Classes. Final
+results, grades and averages over a semester are not part of it. The database decides on
+every request what the member may do:
+
+| Member             | May                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| Teacher            | Add a test, enter and publish its marks, and correct or remove it for 7 days after that |
+| Head of Department | Read every test, and correct or remove a published one at any time                      |
+| Class In-Charge    | Read                                                                                    |
+
+A test is a draft until its teacher publishes it, and students see nothing of a draft.
+Publishing needs a mark or an absence for everyone who had joined the class by that day,
+and it cannot be taken back; every later correction is listed with who made it. An absence
+counts as 0. A student's total is the plain sum of their published marks. The class average
+leaves out absent students and is for staff only. A pass mark is optional, points out marks
+below it and blocks nothing. The AI Assistant never reads marks.
+
+| Folder      | Holds                                                                              |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `overview/` | The class's marks: its tests with where each one stands, and each student's total  |
+| `details/`  | The name, kind, day, maximum and pass mark, for a new test and for changing one    |
+| `entry/`    | One test: entering, publishing and correcting marks, reading them, and removing it |
+
+`entry/scoreEntry.ts` turns what is typed into marks; only the ones that differ are sent,
+with the version they were made on. Marks not saved yet are kept in memory when the page is
+left (`useEntries.ts`), never on the device. Publishing saves them first. The server side is
+the `20261230000000`, `20261230010000` and `20261230020000` migrations.
+
+## Shared by attendance and marks
+
+`shared/` holds what both use: `useClassChange.ts` sends one change at a time and reads the
+class again afterwards, `SaveBar.tsx` stays in view under a long list, `ConfirmDialog.tsx`
+asks before something that cannot be taken back, `CorrectionHistory.tsx` lists corrections,
+and `useUnsavedWarning.ts` warns before the browser is closed.
+
 ## Removed workflows
 
 The former teaching assignments, academic responsibilities, student rosters,
-attendance, assessment and package workflows have been removed. The attendance above is
-new and reads none of the retired tables; marks are not available yet. The former dashboard
-and its test were deleted at the owner's request on 2026-12-12; the current dashboard is
-new and reads none of the retired APIs. See the [removal record](../../../../docs/retirements/academic-setup/README.md).
+attendance, assessment and package workflows have been removed. The attendance and marks
+above are new and read none of the retired tables. The former dashboard and its test
+were deleted at the owner's request on 2026-12-12; the current dashboard is new and
+reads none of the retired APIs. See the [removal record](../../../../docs/retirements/academic-setup/README.md).
 
 Keep the overview in `dashboard/`, profile UI in `profile/`, class lists in `classes/`,
-marking and corrections in `attendance/`, shell/routes in `workspace/`, and tests adjacent
-to the workflow. Keep each folder within 15 maintained files and each code file
+attendance in `attendance/`, class tests and their marks in `marks/`, shell/routes in
+`workspace/`, and automated tests adjacent to the workflow. Keep each folder within 15 maintained files and each code file
 within 250 physical lines. `npm run check:structure` enforces both limits and
 rejects active imports into retained legacy source. Preserve server-authoritative
 identity, cancellation, session handling and tenant boundaries when moving code.

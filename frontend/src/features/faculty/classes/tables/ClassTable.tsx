@@ -4,7 +4,7 @@ import { formatDay } from '../../../teaching/teachingLabels.ts'
 import WorkspaceLink from '../../../workspace/WorkspaceLink.tsx'
 import { SectionCell, StudentCountCell, TermCell } from './ClassCells.tsx'
 import { peopleList, sectionTitle } from '../classLabels.ts'
-import { classAttendancePath, subjectClassPath } from '../classRoutes.ts'
+import { classAttendancePath, classMarksPath, subjectClassPath } from '../classRoutes.ts'
 import RecordTable, { CELL_CLASS, ONE_LINE_CELL_CLASS } from './RecordTable.tsx'
 
 /** Why a class the member is assigned to does not open yet, or until when they teach it. */
@@ -75,6 +75,13 @@ export default function ClassTable({
                   className={BUTTON_CLASS}
                 >
                   Attendance
+                </WorkspaceLink>
+                <WorkspaceLink
+                  href={classMarksPath(item.academic_offering_id)}
+                  label={`Marks of ${item.subject_name}, ${sectionTitle(item)}`}
+                  className={BUTTON_CLASS}
+                >
+                  Marks
                 </WorkspaceLink>
               </div>
             )}

@@ -11,7 +11,7 @@ import { classPlacement, peopleList, sectionTitle } from './classLabels.ts'
 import ClassPageHeader from './ClassPageHeader.tsx'
 import { subjectClassOptions } from './classQueries.ts'
 import ClassReadState from './ClassReadState.tsx'
-import { classAttendancePath, classSectionPath, markClassPath } from './classRoutes.ts'
+import { classAttendancePath, classMarksPath, classSectionPath, markClassPath } from './classRoutes.ts'
 import StudentTable from './tables/StudentTable.tsx'
 
 /** One subject taught to one section, with the students in it. */
@@ -23,17 +23,20 @@ export default function ClassPage({ source, offeringId }: { source: FacultySourc
       <ClassPageHeader
         title={data ? `${data.subject_name} (${data.subject_code})` : 'Class'}
         description={data && classPlacement(data)}
-        actions={data && <AttendanceLinks data={data} />}
+        actions={data && <RecordLinks data={data} />}
       />
       {data ? <ClassDetails data={data} /> : <ClassReadState query={query} loading="Loading the class…" />}
     </>
   )
 }
 
-/** Everyone who opens the class sees its attendance; marking a class is the teacher's daily task. */
-function AttendanceLinks({ data }: { data: SubjectClassDetails }) {
+/** Everyone who opens the class sees its marks and attendance; marking a class is the teacher's daily task. */
+function RecordLinks({ data }: { data: SubjectClassDetails }) {
   return (
     <>
+      <WorkspaceLink href={classMarksPath(data.academic_offering_id)} className={BUTTON_CLASS}>
+        View marks
+      </WorkspaceLink>
       <WorkspaceLink href={classAttendancePath(data.academic_offering_id)} className={BUTTON_CLASS}>
         View attendance
       </WorkspaceLink>

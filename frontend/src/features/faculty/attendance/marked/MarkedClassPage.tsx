@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { queryClient } from '../../../../lib/queryClient.ts'
 import type { MarkedClassDetails } from '../../../../types/attendance.ts'
 import { formatMoment, heldLabel, markCounts } from '../../../attendance/attendanceLabels.ts'
+import MarkBadge from '../../../attendance/MarkBadge.tsx'
 import { Definition, SectionCard } from '../../../student/shared/SectionState.tsx'
 import ClassPageHeader from '../../classes/ClassPageHeader.tsx'
 import ClassReadState from '../../classes/ClassReadState.tsx'
@@ -10,7 +11,7 @@ import type { FacultySource } from '../../shared/facultySource.ts'
 import { markedClassOptions } from '../attendanceQueries.ts'
 import { attendanceSubject, changeNote } from '../attendanceText.ts'
 import CorrectionForm from './CorrectionForm.tsx'
-import CorrectionHistory from './CorrectionHistory.tsx'
+import CorrectionHistory from '../../shared/CorrectionHistory.tsx'
 import MarkedStudentsTable from './MarkedStudentsTable.tsx'
 
 /** One class held: its marks, to correct or to read, and every correction made since. */
@@ -62,7 +63,9 @@ function MarkedClassBody({ source, data }: { source: FacultySource; data: Marked
           <MarkedStudentsTable students={data.students} />
         </SectionCard>
       )}
-      {data.changes.length ? <CorrectionHistory changes={data.changes} /> : null}
+      {data.changes.length ? (
+        <CorrectionHistory changes={data.changes} showMark={(mark) => <MarkBadge mark={mark} />} />
+      ) : null}
     </div>
   )
 }

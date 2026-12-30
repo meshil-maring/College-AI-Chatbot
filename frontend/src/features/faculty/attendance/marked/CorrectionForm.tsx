@@ -10,10 +10,10 @@ import { classAttendancePath } from '../../classes/classRoutes.ts'
 import type { FacultySource } from '../../shared/facultySource.ts'
 import type { SheetStudent } from '../sheet/MarkRow.tsx'
 import MarkSheet from '../sheet/MarkSheet.tsx'
-import SaveBar from '../sheet/SaveBar.tsx'
-import { useUnsavedWarning } from '../sheet/useUnsavedWarning.ts'
+import ConfirmDialog from '../../shared/ConfirmDialog.tsx'
+import SaveBar from '../../shared/SaveBar.tsx'
+import { useUnsavedWarning } from '../../shared/useUnsavedWarning.ts'
 import { useAttendanceChange } from '../useAttendanceChange.ts'
-import RemoveClassDialog from './RemoveClassDialog.tsx'
 
 type Marks = Readonly<Record<string, AttendanceMark | null>>
 
@@ -112,18 +112,25 @@ export default function CorrectionForm({ source, data }: { source: FacultySource
         </div>
       </SectionCard>
       {isRemoving ? (
-        <RemoveClassDialog
-          label={heldLabel(data)}
+        <ConfirmDialog
+          title="Remove this class?"
+          confirm="Remove class"
+          sending="Removing…"
+          cancel="Keep it"
+          isDanger
           isSending={removal.isSending}
           error={removal.error?.message ?? null}
-          onRemove={() =>
+          onConfirm={() =>
             removal.send(data.version, () => navigateTo(classAttendancePath(offeringId), { replace: true }))
           }
           onClose={() => {
             removal.clearError()
             setRemoving(false)
           }}
-        />
+        >
+          The class of {heldLabel(data)} stops counting for every student in it. Use this when the class was not held,
+          or was marked for the wrong day or subject. Its record is kept, but it cannot be brought back here.
+        </ConfirmDialog>
       ) : null}
     </>
   )

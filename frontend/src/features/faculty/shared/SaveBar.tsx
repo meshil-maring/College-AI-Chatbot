@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { PRIMARY_BUTTON_CLASS } from '../../../admin/staff-faculty/StaffFacultyUI.tsx'
+import { PRIMARY_BUTTON_CLASS } from '../../admin/staff-faculty/StaffFacultyUI.tsx'
 
 /** For a field above the bar: when it takes focus, it scrolls clear of the bar and of the page's top bar. */
 export const CLEAR_OF_BARS = 'scroll-mt-24 scroll-mb-52'
@@ -14,12 +14,15 @@ export default function SaveBar({
   label,
   isSending,
   onSave,
+  secondary,
 }: {
   summary: ReactNode
   problem: string | null
   label: string
   isSending: boolean
   onSave: () => void
+  /** Another button beside the save button, such as Publish. */
+  secondary?: ReactNode
 }) {
   return (
     <div data-save-bar="" className="sticky bottom-0 z-10 rounded-xl border border-line bg-raised p-4">
@@ -30,15 +33,18 @@ export default function SaveBar({
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm tabular-nums text-content">{summary}</p>
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={isSending}
-          aria-busy={isSending}
-          className={`${PRIMARY_BUTTON_CLASS} w-full sm:w-auto sm:min-w-44`}
-        >
-          {isSending ? 'Saving…' : label}
-        </button>
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          {secondary}
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={isSending}
+            aria-busy={isSending}
+            className={`${PRIMARY_BUTTON_CLASS} flex-1 sm:min-w-44 sm:flex-none`}
+          >
+            {isSending ? 'Saving…' : label}
+          </button>
+        </div>
       </div>
     </div>
   )

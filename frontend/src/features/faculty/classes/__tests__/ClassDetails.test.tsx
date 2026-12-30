@@ -80,17 +80,18 @@ describe('One subject class', () => {
   })
 
   it.each([
-    ['its teacher', {}, ['View attendance', 'Mark attendance']],
-    ['its teacher after the term', { period: 'earlier' as const }, ['View attendance']],
-    ['a Class In-Charge', { is_teacher: false, is_in_charge: true }, ['View attendance']],
-  ])('leads %s to the attendance', async (_who, changes, expected) => {
+    ['its teacher', {}, ['View marks', 'View attendance', 'Mark attendance']],
+    ['its teacher after the term', { period: 'earlier' as const }, ['View marks', 'View attendance']],
+    ['a Class In-Charge', { is_teacher: false, is_in_charge: true }, ['View marks', 'View attendance']],
+  ])('leads %s to the marks and the attendance', async (_who, changes, expected) => {
     vi.mocked(api.getSubjectClass).mockResolvedValue(classDetails(changes))
     render(<ClassPage source={SOURCE} offeringId={OFFERING} />)
     expect(await screen.findByText('Asha Rao')).toBeInTheDocument()
-    const links = screen.getAllByRole('link', { name: /attendance/ })
+    const links = screen.getAllByRole('link', { name: /marks|attendance/ })
     expect(links.map((link) => link.textContent)).toEqual(expected)
-    const path = `/faculty/classes/${OFFERING}/attendance`
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([path, `${path}/new`].slice(0, expected.length))
+    const path = `/faculty/classes/${OFFERING}`
+    const paths = [`${path}/marks`, `${path}/attendance`, `${path}/attendance/new`]
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(paths.slice(0, expected.length))
   })
 
   it('hides the class when it is refused, with a way back and no retry', async () => {

@@ -1,6 +1,7 @@
 import type { AttendanceClass, ClassHeld, MarkedClass } from '../../../types/attendance.ts'
 import { formatDay } from '../../teaching/teachingLabels.ts'
 import { classPlacement } from '../classes/classLabels.ts'
+import { someNames } from '../shared/studentNames.ts'
 
 /** "Programming (CS101) · CSE 2026 · Section A · Semester 1 · Odd Term 2026-27" */
 export const attendanceSubject = (item: AttendanceClass) =>
@@ -36,19 +37,6 @@ export function changeNote(item: AttendanceClass & ClassHeld & Pick<MarkedClass,
   return item.is_teacher
     ? `You could correct this class until ${lastDay}. A Head of Department can still correct it.`
     : 'Only the subject teacher or a Head of Department can change this class.'
-}
-
-/** "Aarav Rao, Aditi Iyer and 3 more" */
-function someNames(students: readonly { name: string }[]) {
-  const named = students.slice(0, 2).map((student) => student.name)
-  const more = students.length - named.length
-  return more ? `${named.join(', ')} and ${more} more` : named.join(' and ')
-}
-
-/** "3 students still need a mark: Aarav Rao, Aditi Iyer and 1 more." */
-export function missingMarks(students: readonly { name: string }[]) {
-  if (students.length === 1) return `${students[0].name} still needs a mark.`
-  return `${students.length} students still need a mark: ${someNames(students)}.`
 }
 
 /** Why someone sitting in the class may not be on the sheet. */

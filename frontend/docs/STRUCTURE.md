@@ -32,7 +32,7 @@ It includes TypeScript recipes and an adoption checklist for new and migrated pa
 | `src/features/auth/`                       | Session, sign-in, password, registration and server-grant helpers           |
 | `src/features/admin/`                      | Institution account administration, approvals and knowledge management      |
 | `src/features/staff/`                      | Staff identity, student account approvals and chat                          |
-| `src/features/faculty/`                    | Faculty dashboard, profile, My Classes with attendance, notices and chat    |
+| `src/features/faculty/`                    | Faculty dashboard, profile, My Classes (attendance, marks), notices, chat   |
 | `src/features/student/`                    | Identity/approval gate, dashboard, own attendance, notices, resources, chat |
 | `src/features/students/`                   | Shared account-approval UI and retained inactive roster source              |
 | `src/features/superAdmin/`                 | Institution and administrator lifecycle                                     |
@@ -146,8 +146,9 @@ degree programs, academic years, dated semesters, courses, program-course links,
 course offerings and sections. Transport lives in `services/admin/academics.ts`
 and contracts in `types/academicSetup.ts`. Form controls and relationship choices
 live in `academic-setup/forms/`. Sections belong to one course offering.
-Results remain out of scope. Teaching lives in `features/teaching/`, and attendance is
-kept per academic offering by the faculty and student workspaces, not here. Student
+Final results and grades remain out of scope. Teaching lives in `features/teaching/`.
+Attendance and the marks of tests, assignments and practicals are kept per academic
+offering by the faculty workspace, not here; students read their own attendance. Student
 semester enrollment uses the separate additive registration workflow described above.
 The owner asked to keep a specific set of old roster/import/navigation/dashboard
 files as source. They remain at their original paths, disconnected from all

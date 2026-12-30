@@ -84,7 +84,8 @@ The account approval wrapper and its current tests remain active.
 
 ## Later additions
 
-Teaching assignments and, on 2026-12-12, class attendance came back as new features with
-new tables, functions and screens. They read nothing from the removed tables, and the
+Teaching assignments, class attendance (2026-12-12) and the marks of class tests,
+assignments and practicals (2026-12-30) came back as new features with new tables,
+functions and screens. They read nothing from the removed tables. Final results and the
 retired endpoints, addresses and permission codes stay retired. See the
 [faculty guide](../../../frontend/src/features/faculty/README.md#attendance).

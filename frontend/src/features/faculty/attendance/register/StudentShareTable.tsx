@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Search } from 'lucide-react'
 import type { RegisterStudent } from '../../../../types/attendance.ts'
 import AttendanceShare from '../../../attendance/AttendanceShare.tsx'
-import { SELECT_CLASS } from '../../../admin/staff-faculty/StaffFacultyUI.tsx'
 import { EmptyBlock, NOT_PROVIDED } from '../../../student/shared/SectionState.tsx'
 import { searchStudents } from '../../classes/classLabels.ts'
 import RecordTable, { CELL_CLASS, ONE_LINE_CELL_CLASS } from '../../classes/tables/RecordTable.tsx'
+import StudentSearch from '../../classes/tables/StudentSearch.tsx'
 import { StudentStatus } from '../../classes/tables/StudentTable.tsx'
 
 /** Each student's share of the classes held, with those below the minimum one tap away. */
@@ -25,21 +24,7 @@ export default function StudentShareTable({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <label className="relative block w-full sm:max-w-xs">
-          <span className="sr-only">Search students</span>
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
-          />
-          <input
-            type="search"
-            value={search}
-            maxLength={128}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name or number"
-            className={`${SELECT_CLASS} w-full pl-9`}
-          />
-        </label>
+        <StudentSearch value={search} onSearch={setSearch} />
         {low.length ? (
           <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm text-content">
             <input type="checkbox" checked={onlyLow} onChange={(event) => setOnlyLow(event.target.checked)} />

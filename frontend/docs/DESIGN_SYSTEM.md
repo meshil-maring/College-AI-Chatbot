@@ -208,7 +208,7 @@ Distinguish user/assistant messages with written speaker labels and alignment;
 use raised neutral and surface fills respectively. Keep sources beside the answer,
 allow long content to wrap and keep the composer reachable above the keyboard.
 
-A save bar ([`SaveBar.tsx`](../src/features/faculty/attendance/sheet/SaveBar.tsx)) carries
+A save bar ([`SaveBar.tsx`](../src/features/faculty/shared/SaveBar.tsx)) carries
 `data-save-bar`, which hides the floating Account security button on that page so that
 nothing covers the save button. Fields above it use `CLEAR_OF_BARS`, so a field that takes
 focus scrolls clear of the bar and of the sticky header.
